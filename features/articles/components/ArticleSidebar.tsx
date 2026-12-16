@@ -149,7 +149,7 @@ export function ArticleSidebar({ article, otherArticles, formattedDate, copy }: 
                         onToggle={() => setMenuOpen(current => !current)}
                     />
                     <Link href={localeRoot} className={styles.brand} aria-label={copy.homeLabel}>
-                        <Image src="/logotipo.svg" alt="" width={538} height={92} priority />
+                        <Image src="/logotipo.svg" alt="" width={519} height={92} priority />
                     </Link>
                 </header>
 

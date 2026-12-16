@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { Icon } from '@/components/ui/icon';
 import styles from './portfolio.module.css';
 
@@ -40,6 +40,7 @@ export function ColumnMenuToggle({ open, openLabel, closeLabel, onToggle }: Colu
 
 export function ColumnMenuPanel({ open, label, items, onNavigate }: ColumnMenuPanelProps) {
     const onNavigateRef = useRef(onNavigate);
+    const menuRef = useRef<HTMLElement>(null);
 
     useEffect(() => {
         onNavigateRef.current = onNavigate;
@@ -61,10 +62,21 @@ export function ColumnMenuPanel({ open, label, items, onNavigate }: ColumnMenuPa
             if (event.key === 'Escape') onNavigateRef.current();
         }
 
+        // A press anywhere outside the dropdown closes it; the buttons that toggle it handle themselves.
+        function handlePointerDown(event: PointerEvent) {
+            const target = event.target;
+            if (!(target instanceof Element)) return;
+            if (menuRef.current?.contains(target)) return;
+            if (target.closest('[aria-controls="column-menu"]')) return;
+            onNavigateRef.current();
+        }
+
         window.addEventListener('scroll', scheduleClose, { passive: true });
         window.addEventListener('wheel', scheduleClose, { passive: true });
         window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('pointerdown', handlePointerDown);
         return () => {
+            window.removeEventListener('pointerdown', handlePointerDown);
             window.clearTimeout(closeTimer);
             window.removeEventListener('scroll', scheduleClose);
             window.removeEventListener('wheel', scheduleClose);
@@ -74,6 +86,7 @@ export function ColumnMenuPanel({ open, label, items, onNavigate }: ColumnMenuPa
 
     return (
         <nav
+            ref={menuRef}
             id="column-menu"
             className={styles.columnMenu}
             data-open={open ? 'true' : undefined}
@@ -82,8 +95,12 @@ export function ColumnMenuPanel({ open, label, items, onNavigate }: ColumnMenuPa
             {...(!open ? { inert: true } : {})}
         >
             <ul className={styles.columnMenuList}>
-                {items.map((item) => (
-                    <li className={styles.columnMenuItem} key={item.href}>
+                {items.map((item, index) => (
+                    <li
+                        className={styles.columnMenuItem}
+                        key={item.href}
+                        style={{ '--item-index': index } as CSSProperties}
+                    >
                         <a
                             className={styles.columnMenuLink}
                             href={item.href}

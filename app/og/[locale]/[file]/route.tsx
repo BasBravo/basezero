@@ -24,16 +24,16 @@ export function generateStaticParams() {
 
 const fonts = async () => {
     const dir = path.join(process.cwd(), 'features', 'seo', 'fonts');
-    const [bold, regular] = await Promise.all([readFile(path.join(dir, 'BricolageGrotesque-Bold.ttf')), readFile(path.join(dir, 'BricolageGrotesque-Regular.ttf'))]);
+    const [bold, regular] = await Promise.all([readFile(path.join(dir, 'SchibstedGrotesk-Bold.woff')), readFile(path.join(dir, 'SchibstedGrotesk-Regular.woff'))]);
     return [
-        { name: 'Bricolage', data: bold, weight: 700 as const, style: 'normal' as const },
-        { name: 'Bricolage', data: regular, weight: 400 as const, style: 'normal' as const },
+        { name: 'Schibsted Grotesk', data: bold, weight: 700 as const, style: 'normal' as const },
+        { name: 'Schibsted Grotesk', data: regular, weight: 400 as const, style: 'normal' as const },
     ];
 };
 
 const logo = async () => {
     const svg = await readFile(path.join(process.cwd(), 'public', 'logotipo.svg'), 'utf8');
-    return `data:image/svg+xml;base64,${Buffer.from(svg.replace('fill="black"', 'fill="#f2f2ef"')).toString('base64')}`;
+    return `data:image/svg+xml;base64,${Buffer.from(svg.replaceAll('fill="#232323"', 'fill="#f2eee6"')).toString('base64')}`;
 };
 
 export async function GET(_request: Request, { params }: { params: Promise<{ locale: string; file: string }> }) {
@@ -72,7 +72,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
     const [logoSrc, fontList] = await Promise.all([logo(), fonts()]);
     return new ImageResponse(
         (
-            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%', height: '100%', padding: '72px 80px', background: '#0d0d0c', color: '#f2f2ef', fontFamily: 'Bricolage' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%', height: '100%', padding: '72px 80px', background: '#232323', color: '#f2eee6', fontFamily: 'Schibsted Grotesk' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- rendered by ImageResponse, not the page */}
                     <img src={logoSrc} width={230} height={41} alt="Basezero" />
@@ -81,7 +81,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
                 <div style={{ display: 'flex', fontSize: title.length > 40 ? 76 : 92, fontWeight: 700, lineHeight: 1.02, letterSpacing: -3, maxWidth: 1000 }}>{title}</div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #33332f', paddingTop: 28, fontSize: 26, color: '#b8b8b2' }}>
                     <div style={{ display: 'flex' }}>{footer}</div>
-                    <div style={{ display: 'flex', color: '#f2f2ef' }}>basezero.dev</div>
+                    <div style={{ display: 'flex', color: '#f2eee6' }}>basezero.dev</div>
                 </div>
             </div>
         ),

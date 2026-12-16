@@ -9,17 +9,16 @@
     --article-media-measure: 56rem;
     --article-reading-measure: 42rem;
     --article-title-measure: 70rem;
-    --paper: #f2f2ef;
-    --paper-deep: #e9e9e5;
-    --ink: #111210;
-    --heading-ink: #0a0b09;
-    --ink-lead: rgba(17, 18, 16, 0.94);
-    --ink-body: rgba(17, 18, 16, 0.88);
-    --ink-soft: rgba(17, 18, 16, 0.74);
-    --muted: rgba(17, 18, 16, 0.66);
-    --line: rgba(17, 18, 16, 0.16);
-    --line-strong: rgba(17, 18, 16, 0.34);
-    --brand-filter: none;
+    --paper: #f2eee6;
+    --paper-deep: #e9e4da;
+    --ink: #232323;
+    --heading-ink: #232323;
+    --ink-lead: rgba(35, 35, 35, 0.94);
+    --ink-body: rgba(35, 35, 35, 0.88);
+    --ink-soft: rgba(35, 35, 35, 0.74);
+    --muted: rgba(35, 35, 35, 0.66);
+    --line: rgba(35, 35, 35, 0.16);
+    --line-strong: rgba(35, 35, 35, 0.34);
     position: relative;
     min-width: 320px;
     min-height: 100vh;
@@ -29,17 +28,16 @@
 }
 
 :global(html[data-theme='dark']) .articleShell {
-    --paper: #000;
-    --paper-deep: #080808;
-    --ink: #e4e4df;
-    --heading-ink: rgba(241, 241, 236, 0.96);
-    --ink-lead: rgba(241, 241, 236, 0.9);
-    --ink-body: rgba(241, 241, 236, 0.82);
-    --ink-soft: rgba(241, 241, 236, 0.68);
-    --muted: rgba(241, 241, 236, 0.58);
-    --line: rgba(241, 241, 236, 0.16);
-    --line-strong: rgba(241, 241, 236, 0.34);
-    --brand-filter: invert(1);
+    --paper: #232323;
+    --paper-deep: #1d1d1d;
+    --ink: #f2eee6;
+    --heading-ink: rgba(242, 238, 230, 0.96);
+    --ink-lead: rgba(242, 238, 230, 0.9);
+    --ink-body: rgba(242, 238, 230, 0.82);
+    --ink-soft: rgba(242, 238, 230, 0.68);
+    --muted: rgba(242, 238, 230, 0.58);
+    --line: rgba(242, 238, 230, 0.16);
+    --line-strong: rgba(242, 238, 230, 0.34);
 }
 
 :global(html:has(.articleShell)),
@@ -167,7 +165,16 @@
     display: block;
     width: 100%;
     height: auto;
-    filter: var(--brand-filter);
+    opacity: 0;
+}
+
+.brand::before {
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    content: '';
+    mask: url('/logotipo.svg') center / contain no-repeat;
+    pointer-events: none;
 }
 
 .themeToggle {

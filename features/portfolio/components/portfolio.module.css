@@ -2,22 +2,22 @@
     --sidebar-width: max(340px, 30vw);
     --sidebar-pad-x: clamp(1.5rem, 3vw, 3.5rem);
     --sidebar-header-inset: 0.9rem;
-    --header-scrim-fade: 8rem;
-    --header-scrim-solid: 50%;
-    --header-scrim-blur: 1.25rem;
-    --footer-scrim-fade: 8rem;
-    --footer-scrim-solid: 50%;
-    --footer-scrim-blur: 1.25rem;
-    --paper: #f2f2ef;
-    --paper-deep: #e9e9e5;
-    --ink: #111210;
-    --muted: rgba(17, 18, 16, 0.6);
-    --line: rgba(17, 18, 16, 0.16);
-    --line-strong: rgba(17, 18, 16, 0.3);
-    --paper-dot-dark: rgba(0, 0, 0, 0.12);
-    --paper-dot-light: rgba(255, 255, 255, 0.9);
-    --canvas-blend: multiply;
-    --brand-filter: none;
+    /* Floating panel that carries the text column over the background scene. */
+    --panel-gap: clamp(0.75rem, 1.1vw, 1.25rem);
+    --panel-radius: 1.25rem;
+    --panel-opacity: 90%;
+    --panel-left: var(--panel-gap);
+    --panel-width: calc(var(--sidebar-width) - var(--panel-gap));
+    --panel-bg: color-mix(in srgb, var(--paper) var(--panel-opacity), transparent);
+    /* Scrolling text is cut cleanly below the header and above the footer of the panel. */
+    --panel-content-top: 4.75rem;
+    --panel-content-bottom: 5rem;
+    --paper: #f2eee6;
+    --paper-deep: #e9e4da;
+    --ink: #232323;
+    --muted: rgba(35, 35, 35, 0.6);
+    --line: rgba(35, 35, 35, 0.16);
+    --line-strong: rgba(35, 35, 35, 0.3);
     position: relative;
     min-width: 320px;
     overflow: clip;
@@ -27,29 +27,12 @@
 }
 
 :global(html[data-theme='dark']) .siteShell {
-    --paper: #000;
-    --paper-deep: #000;
-    --ink: #f1f1ec;
-    --muted: rgba(241, 241, 236, 0.56);
-    --line: rgba(241, 241, 236, 0.16);
-    --line-strong: rgba(241, 241, 236, 0.32);
-    --paper-dot-dark: rgba(255, 255, 255, 0.18);
-    --paper-dot-light: rgba(0, 0, 0, 0.55);
-    --canvas-blend: screen;
-    --brand-filter: invert(1);
-}
-
-.siteShell::after {
-    position: fixed;
-    z-index: 50;
-    inset: 0;
-    background-image:
-        radial-gradient(circle at 18% 22%, var(--paper-dot-dark) 0 0.45px, transparent 0.65px),
-        radial-gradient(circle at 73% 64%, var(--paper-dot-light) 0 0.4px, transparent 0.7px);
-    background-size: 4px 4px, 5px 5px;
-    content: '';
-    opacity: 0.2;
-    pointer-events: none;
+    --paper: #232323;
+    --paper-deep: #1d1d1d;
+    --ink: #f2eee6;
+    --muted: rgba(242, 238, 230, 0.56);
+    --line: rgba(242, 238, 230, 0.16);
+    --line-strong: rgba(242, 238, 230, 0.32);
 }
 
 .skipLink {
@@ -74,32 +57,43 @@
     top: 0;
     right: 0;
     bottom: 0;
-    left: var(--sidebar-width);
+    left: 0;
     height: 100dvh;
-    cursor: grab;
-    pointer-events: auto;
+    pointer-events: none;
 }
 
-.numericCanvas {
+.panel {
+    position: fixed;
+    z-index: 2;
+    top: var(--panel-gap);
+    bottom: var(--panel-gap);
+    left: var(--panel-left);
+    width: var(--panel-width);
+    border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+    /* The empty panel carries the header and footer bands as padding, so script can read them in pixels. */
+    padding: var(--panel-content-top) 0 var(--panel-content-bottom);
+    border-radius: var(--panel-radius);
+    background: var(--panel-bg);
+    pointer-events: none;
+    transition: background-color 220ms ease, border-color 220ms ease;
+}
+
+.asciiCanvas {
     position: absolute;
-    z-index: 1;
     inset: 0;
     display: block;
     width: 100%;
     height: 100%;
-    mix-blend-mode: var(--canvas-blend);
     touch-action: pan-y;
 }
-
-.numericCanvas[data-dragging='true'] { cursor: grabbing; }
 
 .processOverlay {
     position: fixed;
     z-index: 3;
     top: 0;
     bottom: 0;
-    left: 0;
-    width: var(--sidebar-width);
+    left: var(--panel-left);
+    width: var(--panel-width);
     pointer-events: none;
 }
 
@@ -237,14 +231,13 @@
 .sidebar {
     position: fixed;
     z-index: 30;
-    top: 0;
-    bottom: 0;
-    left: 0;
+    top: var(--panel-gap);
+    bottom: var(--panel-gap);
+    left: var(--panel-left);
     display: flex;
-    width: var(--sidebar-width);
+    width: var(--panel-width);
     flex-direction: column;
     padding: clamp(1.5rem, 3vw, 3.25rem) var(--sidebar-pad-x) clamp(1.25rem, 2.5vw, 2.5rem);
-    border-right: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
     background: transparent;
     pointer-events: none;
     transition: background-color 220ms ease, border-color 220ms ease;
@@ -263,68 +256,6 @@
         0
         -1.8rem;
     pointer-events: auto;
-}
-
-.headerScrim,
-.footerScrim {
-    position: fixed;
-    z-index: 25;
-    left: 0;
-    width: var(--sidebar-width);
-    pointer-events: none;
-}
-
-.headerScrim {
-    top: 0;
-    height: var(--header-scrim-fade);
-}
-
-.footerScrim {
-    bottom: 0;
-    height: var(--footer-scrim-fade);
-}
-
-.headerScrim::before,
-.headerScrim::after,
-.footerScrim::before,
-.footerScrim::after {
-    position: absolute;
-    inset: 0;
-    content: '';
-}
-
-.headerScrim::before {
-    bottom: calc(var(--header-scrim-blur) * -1);
-    background: color-mix(in srgb, var(--paper) 1%, transparent);
-    backdrop-filter: blur(var(--header-scrim-blur));
-    mask-image: linear-gradient(
-        to bottom,
-        #000 0,
-        #000 calc(var(--header-scrim-solid) - 12%),
-        transparent var(--header-scrim-fade),
-        transparent 100%
-    );
-}
-
-.headerScrim::after {
-    background: linear-gradient(to bottom, var(--paper) 0%, var(--paper) var(--header-scrim-solid), transparent 100%);
-}
-
-.footerScrim::before {
-    top: calc(var(--footer-scrim-blur) * -1);
-    background: color-mix(in srgb, var(--paper) 1%, transparent);
-    backdrop-filter: blur(var(--footer-scrim-blur));
-    mask-image: linear-gradient(
-        to top,
-        #000 0,
-        #000 calc(var(--footer-scrim-solid) - 12%),
-        transparent var(--footer-scrim-fade),
-        transparent 100%
-    );
-}
-
-.footerScrim::after {
-    background: linear-gradient(to top, var(--paper) 0%, var(--paper) var(--footer-scrim-solid), transparent 100%);
 }
 
 .sidebarTop {
@@ -361,7 +292,17 @@
     transform: translateY(5px);
 }
 
-.brandFull { display: block; width: 100%; height: auto; filter: var(--brand-filter); }
+.brandFull { display: block; width: 100%; height: auto; opacity: 0; }
+
+.brand::before {
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    content: '';
+    mask: url('/logotipo.svg') center / contain no-repeat;
+    pointer-events: none;
+}
+
 
 .themeToggle,
 .menuToggle {
@@ -420,7 +361,6 @@
 .socialLink:focus-visible,
 .themeToggle:focus-visible,
 .menuToggle:focus-visible,
-.columnMenuLink:focus-visible,
 .project:focus-visible,
 .contactAction:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 
@@ -450,9 +390,9 @@
 .scrollbar {
     position: fixed;
     z-index: 70;
-    top: 5.25rem;
+    top: calc(var(--panel-gap) + 0.5rem);
     right: auto;
-    bottom: 4.75rem;
+    bottom: calc(var(--panel-gap) + 0.5rem);
     display: flex;
     width: 3.15rem;
     justify-content: flex-end;
@@ -467,11 +407,11 @@
     height: 100%;
     align-items: stretch;
     justify-content: flex-end;
-    padding: 0 0.15rem;
+    padding: 0 0.25rem;
     border: 0;
     outline: none;
     -webkit-tap-highlight-color: transparent;
-    cursor: ns-resize;
+    cursor: default;
     pointer-events: auto;
     touch-action: none;
     user-select: none;
@@ -485,24 +425,41 @@
     box-shadow: none;
 }
 
-.scrollbarTicks {
+.scrollbarTrack {
+    position: relative;
     display: flex;
-    width: 1rem;
+    width: 11px;
     height: 100%;
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: space-between;
+    justify-content: center;
+    border-radius: 999px;
+    background: transparent;
     pointer-events: none;
+    transition: background-color 160ms ease;
 }
 
-.scrollbarTick {
-    display: block;
+.scrollbarThumb {
+    position: absolute;
+    top: 0;
     width: 6px;
-    height: 1.5px;
-    flex-shrink: 0;
-    border-radius: 1px;
-    background: var(--ink);
-    opacity: 0.14;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 34%, transparent);
+    will-change: transform;
+    transition: width 160ms ease, background-color 160ms ease;
+}
+
+.scrollbarControl:hover .scrollbarTrack,
+.scrollbarControl[data-dragging='true'] .scrollbarTrack {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.scrollbarControl:hover .scrollbarThumb,
+.scrollbarControl[data-dragging='true'] .scrollbarThumb {
+    width: 9px;
+    background: color-mix(in srgb, var(--ink) 52%, transparent);
+}
+
+.scrollbarControl:focus-visible .scrollbarThumb {
+    background: color-mix(in srgb, var(--ink) 60%, transparent);
 }
 
 .siteShell[data-menu-open='true'] .scrollbar {
@@ -510,29 +467,51 @@
     pointer-events: none;
 }
 
+/*
+ * Dropdown menu in the manner of macOS: a small frosted card that grows out of
+ * the menu button, with its items settling in one after another.
+ */
 .columnMenu {
+    --menu-ease: cubic-bezier(0.32, 0.72, 0, 1);
     position: absolute;
     z-index: 4;
-    inset: 0 calc(-1 * var(--sidebar-pad-x));
-    display: flex;
-    background: var(--paper);
+    top: 0.35rem;
+    left: -0.6rem;
+    width: min(15rem, calc(100% + 0.6rem));
+    padding: 0.35rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+    border-radius: 0.875rem;
+    background: color-mix(in srgb, var(--paper) 97%, transparent);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.06),
+        0 12px 32px -6px rgba(0, 0, 0, 0.28);
     opacity: 0;
     pointer-events: none;
+    transform: translate3d(0, -0.4rem, 0) scale(0.94);
+    transform-origin: top left;
     visibility: hidden;
-    transition: opacity 180ms ease, visibility 180ms ease;
+    backdrop-filter: blur(1.5rem) saturate(1.4);
+    transition:
+        opacity 160ms ease,
+        transform 220ms var(--menu-ease),
+        visibility 0s linear 220ms;
 }
 
 .columnMenu[data-open='true'] {
     opacity: 1;
     pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1);
     visibility: visible;
+    transition:
+        opacity 180ms ease,
+        transform 360ms var(--menu-ease),
+        visibility 0s linear 0s;
 }
 
 .columnMenuList {
     display: flex;
-    width: 100%;
-    height: 100%;
     flex-direction: column;
+    gap: 1px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -540,38 +519,45 @@
 
 .columnMenuItem {
     display: flex;
-    flex: 1;
-    min-height: 0;
-    align-items: stretch;
-    border-top: 1px solid var(--line);
+    opacity: 0;
+    transform: translate3d(0, -0.25rem, 0);
+    transition: opacity 120ms ease, transform 120ms ease;
 }
 
-.columnMenuItem:first-child {
-    border-top: 0;
+.columnMenu[data-open='true'] .columnMenuItem {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+        opacity 240ms ease calc(40ms + var(--item-index, 0) * 22ms),
+        transform 320ms var(--menu-ease) calc(40ms + var(--item-index, 0) * 22ms);
 }
 
 .columnMenuLink {
     display: flex;
     width: 100%;
     align-items: center;
-    padding: 0 var(--sidebar-pad-x);
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.55rem;
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: clamp(2.15rem, 3.2vw, 3.45rem);
-    font-weight: 380;
-    letter-spacing: -0.055em;
-    line-height: 1;
+    font-size: 0.95rem;
+    font-weight: 430;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
     text-decoration: none;
-    text-wrap: balance;
+    transition: background-color 120ms ease;
+}
+
+.columnMenuLink:focus-visible {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 .workSection {
     position: relative;
     z-index: 4;
     margin-top: -104svh;
-    padding: clamp(5.5rem, 8vw, 8rem) var(--sidebar-pad-x) clamp(8rem, 12vw, 12rem);
-    background: var(--paper);
-    transition: background-color 220ms ease;
+    padding: clamp(5.5rem, 8vw, 8rem) var(--sidebar-pad-x) clamp(8rem, 12vw, 12rem) calc(var(--panel-left) + var(--sidebar-pad-x));
+    background: transparent;
 }
 
 .workIntro {
@@ -891,8 +877,9 @@
     .introScrollCta:hover,
     .themeToggle:hover,
     .menuToggle:hover,
-    .columnMenuLink:hover,
     .projectDialogClose:hover { color: var(--muted); }
+
+    .columnMenuLink:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 
     .farewellContact:hover,
     .projectDialogLinks .farewellActions:hover .farewellContact {
@@ -918,24 +905,65 @@
     .project:hover .articleArrow { transform: translate3d(0.12rem, -0.12rem, 0); }
 }
 
+/*
+ * Desktop: the floating panel takes the opposite theme of the page, so the
+ * text column reads as a light card on the dark scene and a dark one on the
+ * light scene. Everything inside the panel picks up the swapped tokens.
+ *
+ * The card is translucent, so the tone you actually see is its colour mixed
+ * with the page behind it. --paper inside the panel is that seen tone, so the
+ * menu, buttons and any surface drawn in paper match the card exactly; only the
+ * card itself is painted with the pure colour at --panel-opacity.
+ */
+@media (min-width: 801px) {
+    :global(html:not([data-theme='dark'])) :is(.panel, .sidebar, .processOverlay, .introScrollCta, .workSection, .scrollbar) {
+        --paper: color-mix(in srgb, #232323 var(--panel-opacity), #f2eee6);
+        --paper-deep: color-mix(in srgb, var(--paper) 88%, #000);
+        --ink: #f2eee6;
+        --muted: rgba(242, 238, 230, 0.56);
+        --line: rgba(242, 238, 230, 0.16);
+        --line-strong: rgba(242, 238, 230, 0.32);
+        --panel-bg: color-mix(in srgb, #232323 var(--panel-opacity), transparent);
+        color: var(--ink);
+    }
+
+    :global(html[data-theme='dark']) :is(.panel, .sidebar, .processOverlay, .introScrollCta, .workSection, .scrollbar) {
+        --paper: color-mix(in srgb, #f2eee6 var(--panel-opacity), #232323);
+        --paper-deep: color-mix(in srgb, var(--paper) 94%, #000);
+        --ink: #232323;
+        --muted: rgba(35, 35, 35, 0.6);
+        --line: rgba(35, 35, 35, 0.16);
+        --line-strong: rgba(35, 35, 35, 0.3);
+        --panel-bg: color-mix(in srgb, #f2eee6 var(--panel-opacity), transparent);
+        color: var(--ink);
+    }
+}
+
 @media (max-width: 800px) {
     .siteShell {
         --mobile-edge-x: clamp(1.25rem, 5.6vw, 1.75rem);
         --mobile-content-end: clamp(3rem, 12vw, 4.25rem);
         --mobile-controls-right: 0.4rem;
         --sidebar-pad-x: var(--mobile-edge-x);
-        --header-scrim-fade: 5.5rem;
-        --header-scrim-solid: 42%;
-        --header-scrim-blur: 0.8rem;
-        --footer-scrim-fade: 5rem;
-        --footer-scrim-solid: 42%;
-        --footer-scrim-blur: 0.75rem;
+                            }
+
+    .siteShell {
+        --panel-gap: 0px;
+        --panel-radius: 0px;
+        --panel-left: 0px;
+        --panel-width: 100%;
+        --panel-content-top: max(3.75rem, calc(env(safe-area-inset-top) + 3.25rem));
+        --panel-content-bottom: max(3.25rem, calc(env(safe-area-inset-bottom) + 2.75rem));
     }
 
-    .processOverlay { width: 100%; }
+    /* On a phone the panel only marks the band between header and footer that the text is cut to. */
+    .panel {
+        border: 0;
+        background: transparent;
+    }
 
-    .headerScrim,
-    .footerScrim { width: 100%; }
+    .workSection { background: var(--paper); }
+
 
     .sidebar {
         position: fixed;
@@ -948,7 +976,6 @@
             max(var(--mobile-controls-right), env(safe-area-inset-right))
             max(0.625rem, env(safe-area-inset-bottom))
             max(var(--mobile-edge-x), env(safe-area-inset-left));
-        border-right: 0;
         border-bottom: 0;
     }
 
@@ -985,15 +1012,11 @@
         margin-left: 0;
     }
 
-    .field { left: 0; }
-
-    .numericCanvas { mix-blend-mode: normal; }
-
     .sidebarBottom { margin-top: auto; }
     .brandFull { display: block; }
     .growthSection { height: 560svh; }
 
-    :is(.processStageTitle, .projectsTitle, .aboutTitle, .articlesTitle, .farewellTitle, .columnMenuLink, .projectDialogTitle) {
+    :is(.processStageTitle, .projectsTitle, .aboutTitle, .articlesTitle, .farewellTitle, .projectDialogTitle) {
         font-size: clamp(2.35rem, 11vw, 3.15rem);
     }
 
@@ -1054,12 +1077,51 @@
     .articlesSection,
     .farewellSection { scroll-margin-top: 5rem; }
 
+    /*
+     * On a phone the text sits over the scene itself, so each stage is carried
+     * on its own frosted card, in the same language as the desktop panel.
+     */
     .processStage {
         --stage-center-offset: 0%;
-        top: clamp(5.75rem, 10.5svh, 7.25rem);
-        right: var(--mobile-content-end);
-        left: var(--mobile-edge-x);
+        top: calc(var(--panel-content-top) + 0.75rem);
+        right: 2.75rem;
+        left: 0.75rem;
         width: auto;
+        padding: 1.15rem calc(var(--mobile-edge-x) - 0.75rem) 1.3rem;
+        border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+        border-radius: 1.1rem;
+        background: color-mix(in srgb, var(--paper) 86%, transparent);
+        text-shadow: none;
+        -webkit-backdrop-filter: blur(14px) saturate(1.15);
+        backdrop-filter: blur(14px) saturate(1.15);
+    }
+
+    /* Room inside the first card for the link that follows its text. */
+    .processStage:first-child { padding-bottom: 3.4rem; }
+
+    /* Flat frosted bars behind the header and footer, as tall as the bands the text is cut to. */
+    .sidebar::before,
+    .sidebar::after {
+        position: absolute;
+        z-index: -1;
+        right: 0;
+        left: 0;
+        background: color-mix(in srgb, var(--paper) 86%, transparent);
+        content: '';
+        -webkit-backdrop-filter: blur(14px) saturate(1.15);
+        backdrop-filter: blur(14px) saturate(1.15);
+    }
+
+    .sidebar::before {
+        top: 0;
+        height: var(--panel-content-top);
+        border-bottom: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+    }
+
+    .sidebar::after {
+        bottom: 0;
+        height: var(--panel-content-bottom);
+        border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
     }
 
     :is(.processStageBody, .projectsBody, .aboutParagraph, .articlesBody, .farewellBody) {
@@ -1116,6 +1178,8 @@
     .processStageTitle,
     .fadeInTitle,
     .columnMenu,
+    .columnMenu .columnMenuItem,
+    .columnMenu[data-open='true'] .columnMenuItem,
     .introScrollCta,
     .farewellAction { transition: none; }
 }

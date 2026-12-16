@@ -2,11 +2,11 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/icon';
 import type { ArticleSummary } from '@/features/articles/types';
 import type { PortfolioProject } from '@/content/portfolio-projects';
-import { BotanicalField } from './BotanicalField';
+import { AsciiField } from './AsciiField';
 import { ColumnMenuPanel, ColumnMenuToggle } from './ColumnMenu';
 import { FadeInTitle } from './FadeInTitle';
 import { GrowthNarrative } from './GrowthNarrative';
@@ -75,10 +75,58 @@ function formatArticleDate(date: string, locale: string) {
     }).format(new Date(`${date}T00:00:00Z`));
 }
 
+/**
+ * The text scrolls with the page but must only show inside the floating panel,
+ * between its header and its footer, so its clip follows that fixed band on
+ * every scroll.
+ */
+function useClipToPanel(panelRef: React.RefObject<HTMLElement | null>, contentRef: React.RefObject<HTMLElement | null>) {
+    useEffect(() => {
+        const panel = panelRef.current;
+        const content = contentRef.current;
+        if (!panel || !content) return;
+        let frame = 0;
+
+        function update() {
+            frame = 0;
+            if (getComputedStyle(panel!).display === 'none') {
+                content!.style.clipPath = '';
+                return;
+            }
+            const box = panel!.getBoundingClientRect();
+            const rect = content!.getBoundingClientRect();
+            const style = getComputedStyle(panel!);
+            const headerSpace = parseFloat(style.paddingTop) || 0;
+            const footerSpace = parseFloat(style.paddingBottom) || 0;
+            const top = Math.max(0, box.top + headerSpace - rect.top);
+            const bottom = Math.max(0, rect.bottom - (box.bottom - footerSpace));
+            const left = Math.max(0, box.left - rect.left);
+            const right = Math.max(0, rect.right - box.right);
+            content!.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
+        }
+
+        function schedule() {
+            if (!frame) frame = window.requestAnimationFrame(update);
+        }
+
+        update();
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule, { passive: true });
+        return () => {
+            if (frame) window.cancelAnimationFrame(frame);
+            window.removeEventListener('scroll', schedule);
+            window.removeEventListener('resize', schedule);
+            content.style.clipPath = '';
+        };
+    }, [panelRef, contentRef]);
+}
+
 export function PortfolioExperience({ copy, projects, articles }: PortfolioExperienceProps) {
-    const [activeProject, setActiveProject] = useState(-1);
     const [menuOpen, setMenuOpen] = useState(false);
     const [emailCopied, setEmailCopied] = useState(false);
+    const panelRef = useRef<HTMLDivElement>(null);
+    const workRef = useRef<HTMLElement>(null);
+    useClipToPanel(panelRef, workRef);
 
     function toggleTheme() {
         const currentTheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
@@ -143,7 +191,7 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
                             className={styles.brandFull}
                             src="/logotipo.svg"
                             alt=""
-                            width={538}
+                            width={519}
                             height={92}
                             priority
                         />
@@ -175,8 +223,6 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
                 </div>
             </aside>
 
-            <div className={styles.headerScrim} aria-hidden="true" />
-            <div className={styles.footerScrim} aria-hidden="true" />
 
             <main id="content" className={styles.contentColumn}>
                 <section id="growth" className={styles.growthSection}>
@@ -187,26 +233,23 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
                         processLabel={copy.processLabel}
                         processSteps={copy.processSteps}
                     />
-                    <BotanicalField activeProject={activeProject} />
+                    <AsciiField />
+                    <div ref={panelRef} className={styles.panel} aria-hidden="true" />
                     <div className={styles.stickyStage} />
                 </section>
 
-                <section id="work" className={styles.workSection}>
+                <section ref={workRef} id="work" className={styles.workSection}>
                     <header className={styles.workIntro}>
                         <FadeInTitle className={styles.projectsTitle}>{copy.workTitle}</FadeInTitle>
                         <p className={styles.projectsBody}>{copy.workBody}</p>
                     </header>
                     <ul id="projects" className={styles.projectList} aria-label={copy.navWork}>
-                        {projects.map((project, index) => (
+                        {projects.map((project) => (
                             <li key={project.id}>
                                 <Link
                                     className={styles.project}
                                     href={project.caseStudyHref ?? project.url}
                                     aria-label={`${copy.openProject}: ${project.name}`}
-                                    onPointerEnter={() => setActiveProject(index)}
-                                    onPointerLeave={() => setActiveProject(-1)}
-                                    onFocus={() => setActiveProject(index)}
-                                    onBlur={() => setActiveProject(-1)}
                                 >
                                     <span className={styles.projectName}>{project.name}</span>
                                     <span className={styles.projectDescription}>{project.description}</span>

@@ -119,7 +119,7 @@ export function CaseStudySidebar({ study, others, copy }: CaseStudySidebarProps)
                 <header className={styles.sidebarHeader}>
                     <ColumnMenuToggle open={menuOpen} openLabel={copy.menuOpen} closeLabel={copy.menuClose} onToggle={() => setMenuOpen(current => !current)} />
                     <Link href={localeRoot} className={styles.brand} aria-label={copy.homeLabel}>
-                        <Image src="/logotipo.svg" alt="" width={538} height={92} priority />
+                        <Image src="/logotipo.svg" alt="" width={519} height={92} priority />
                     </Link>
                 </header>
 

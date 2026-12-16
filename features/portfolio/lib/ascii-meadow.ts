@@ -1,0 +1,146 @@
+/**
+ * Landing scene: a mechanical flower bud in a painted meadow, rebuilt in coloured
+ * characters from the ground up as the page scrolls. These helpers are pure so
+ * the canvas component only has to draw what they decide.
+ */
+
+/** Sparse to dense: the denser the glyph, the more ink a cell carries. */
+export const MEADOW_RAMP = " .',:;-~=+*icvoxzsaeuO0Q8%#&@";
+
+/** Rows above the reveal front where glyphs are still compiling. */
+export const BUILD_BAND = 6;
+
+/** How ragged the front is, in rows, like grass growing at different heights. */
+export const FRONT_JAG = 7;
+
+/** Scroll progress at which the scene starts and finishes rebuilding. */
+const REVEAL_START = 0;
+const REVEAL_END = 0.82;
+
+export type Crop = { sx: number; sy: number; sw: number; sh: number };
+
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+
+/**
+ * The part of the image that covers a view without distortion. `focusX` and
+ * `focusY` pick what stays in frame on the axis that gets cropped (0 left/top, 1 right/bottom).
+ */
+export function coverCrop(
+    imageWidth: number,
+    imageHeight: number,
+    viewWidth: number,
+    viewHeight: number,
+    focusX = 0.5,
+    focusY = 0.5,
+): Crop {
+    const imageAspect = imageWidth / imageHeight;
+    const viewAspect = viewWidth / viewHeight;
+    if (viewAspect > imageAspect) {
+        const sh = imageWidth / viewAspect;
+        return { sx: 0, sy: (imageHeight - sh) * clamp01(focusY), sw: imageWidth, sh };
+    }
+    const sw = imageHeight * viewAspect;
+    return { sx: (imageWidth - sw) * clamp01(focusX), sy: 0, sw, sh: imageHeight };
+}
+
+/** Per-column jitter (0..FRONT_JAG) so the front rises like uneven grass, not a ruler line. */
+export function frontOffsets(columns: number): Float32Array {
+    const offsets = new Float32Array(columns);
+    for (let column = 0; column < columns; column += 1) {
+        const blade = ((Math.imul(column + 1, 2654435761) >>> 0) / 4294967296) * 0.3;
+        const swell = 0.5 + 0.28 * Math.sin(column * 0.043 + 1.3) + 0.17 * Math.sin(column * 0.137 + 0.4);
+        offsets[column] = clamp01(swell * 0.75 + blade) * FRONT_JAG;
+    }
+    return offsets;
+}
+
+/**
+ * How many rows, counted from the bottom, are rebuilt in a column. Below the
+ * returned value cells are settled; the next BUILD_BAND rows are compiling.
+ */
+export function revealedRows(rows: number, progress: number, offset: number): number {
+    const t = clamp01((progress - REVEAL_START) / (REVEAL_END - REVEAL_START));
+    // Ease-out: the front leaves the bottom edge with the first scroll, then settles into the top.
+    const eased = 1 - (1 - t) * (1 - t);
+    return eased * (rows + FRONT_JAG + BUILD_BAND) - offset - BUILD_BAND;
+}
+
+/**
+ * Scroll progress at which the rebuilt scene, at its average front, covers the
+ * given share of the view's height (0 bottom, 1 top).
+ */
+export function progressForCoverage(rows: number, share: number): number {
+    const target = share * rows;
+    const offset = FRONT_JAG / 2;
+    let low = 0;
+    let high = 1;
+    for (let step = 0; step < 24; step += 1) {
+        const middle = (low + high) / 2;
+        if (revealedRows(rows, middle, offset) < target) low = middle;
+        else high = middle;
+    }
+    return high;
+}
+
+/**
+ * Video time for a scroll position: the first frame holds until `start`, then
+ * the rest of the scroll plays the video through to its last frame.
+ */
+export function videoTimeFor(progress: number, start: number, duration: number): number {
+    const t = clamp01((progress - start) / Math.max(1 - start, 0.001));
+    return t * duration;
+}
+
+/** Perceptual luminance of an sRGB colour, 0..1. */
+export function luminance(red: number, green: number, blue: number): number {
+    return (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
+}
+
+/**
+ * Glyph for a cell. On light paper darker paint takes denser glyphs; on dark
+ * paper brighter paint does. A floor keeps the palest sky from vanishing.
+ */
+export function glyphForTone(tone: number): string {
+    const level = 0.22 + 0.78 * clamp01(tone);
+    return MEADOW_RAMP[Math.round(level * (MEADOW_RAMP.length - 1))];
+}
+
+/**
+ * Stretches a luminance to the image's own range and turns it into ink:
+ * on light paper ink is shadow, on dark paper it is light.
+ */
+export function toneFor(lum: number, minLum: number, maxLum: number, darkPaper: boolean): number {
+    const normal = clamp01((lum - minLum) / Math.max(maxLum - minLum, 0.001));
+    // On dark paper the shadowed meadow is lifted a little and the brightest sky stops short of solid glyphs.
+    return darkPaper ? 0.1 + 0.58 * Math.pow(normal, 0.75) : 1 - normal;
+}
+
+/**
+ * Glyph colour. Thin glyphs carry far less paint than a pixel, so the colour is
+ * saturated. On dark paper it is lifted; on light paper it is pushed away from
+ * the paper, so cells that match the paper (the empty background around the
+ * flower) stay close to it and only the drawing itself reads as ink.
+ */
+export function inkColor(
+    red: number,
+    green: number,
+    blue: number,
+    darkPaper: boolean,
+    paper: readonly [number, number, number] = [242, 238, 230],
+): string {
+    const saturation = 1.6;
+    const grey = (red + green + blue) / 3;
+    const saturate = (value: number) => grey + (value - grey) * saturation;
+    const clamp = (value: number) => Math.round(Math.min(255, Math.max(0, value)));
+    // Steps of 4, invisible on thin glyphs, so neighbouring video frames share colours and need no repaint.
+    const quantise = (value: number) => Math.round(value / 4) * 4;
+    if (darkPaper) {
+        const lift = (value: number) => clamp(quantise(saturate(value) * 1.15));
+        return `rgb(${lift(red)},${lift(green)},${lift(blue)})`;
+    }
+    // The flower keeps its deepened ink; cells as light as the paper fade into it.
+    const paperGrey = (paper[0] + paper[1] + paper[2]) / 3;
+    const weight = Math.min(1, Math.max(0, ((paperGrey - grey) / paperGrey) * 2.2));
+    const ink = (value: number, base: number) => clamp(base + quantise((saturate(value) * 0.7 - base) * weight));
+    return `rgb(${ink(red, paper[0])},${ink(green, paper[1])},${ink(blue, paper[2])})`;
+}

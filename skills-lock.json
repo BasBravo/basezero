@@ -1,11 +1,18 @@
 {
-  "version": 1,
   "skills": {
     "anatomy": {
-      "source": "wheresryan22/anatomy",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "SKILL.md",
-      "computedHash": "5e8699464cc059fbae60af030b707b314c6be5b9fc71c187711fc3abe48d9f46"
+      "source": "wheresryan22/anatomy",
+      "sourceType": "github"
+    },
+    "ascii-animation": {
+      "commit": "4aeef54b92e68befcc13c78474921daffb879e81",
+      "computedHash": "bd7abd4277202202b552dd051193b97348a69f71f93fa1dc9daadc39419d156a",
+      "skillPath": "skills/ascii-animation/SKILL.md",
+      "source": "iart-ai/web-animation-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

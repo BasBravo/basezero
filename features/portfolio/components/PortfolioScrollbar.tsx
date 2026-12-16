@@ -2,12 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useDocumentScrollProgress } from '@/features/portfolio/hooks/useDocumentScrollProgress';
-import {
-    MIN_TICK_COUNT,
-    clamp01,
-    tickAppearance,
-    tickCountForHeight,
-} from '@/features/portfolio/lib/scrollbar-lens';
+import { clamp01 } from '@/features/portfolio/lib/scrollbar-lens';
 import styles from './portfolio.module.css';
 
 type PortfolioScrollbarProps = {
@@ -16,40 +11,44 @@ type PortfolioScrollbarProps = {
 
 const KEYBOARD_STEP = 0.035;
 const KEYBOARD_PAGE = 0.12;
+/** The thumb never gets shorter than this, so it stays easy to grab on a long page. */
+const MIN_THUMB = 36;
 
+/**
+ * A thin rounded overlay scrollbar in the manner of macOS: the thumb's length
+ * shows how much of the page is on screen and it widens under the pointer.
+ */
 export function PortfolioScrollbar({ label }: PortfolioScrollbarProps) {
-    const ticksRef = useRef<HTMLDivElement>(null);
+    const trackRef = useRef<HTMLDivElement>(null);
+    const thumbRef = useRef<HTMLDivElement>(null);
     const controlRef = useRef<HTMLDivElement>(null);
     const draggingRef = useRef(false);
     const activePointerIdRef = useRef<number | null>(null);
     const activeTouchIdRef = useRef<number | null>(null);
-    const [tickCount, setTickCount] = useState(MIN_TICK_COUNT);
+    const [thumbSize, setThumbSize] = useState(MIN_THUMB);
     const { readProgress, writeProgress } = useDocumentScrollProgress();
 
     const paint = useCallback((progress: number) => {
-        const ticks = ticksRef.current;
+        const track = trackRef.current;
+        const thumb = thumbRef.current;
         const control = controlRef.current;
-        if (!ticks || !control) return;
+        if (!track || !thumb || !control) return;
 
         const next = clamp01(progress);
-        const nodes = ticks.children;
-        const count = nodes.length;
-        for (let index = 0; index < count; index += 1) {
-            const tick = nodes[index];
-            if (!(tick instanceof HTMLElement)) continue;
-            const appearance = tickAppearance(index, next, count);
-            tick.style.width = `${appearance.width}px`;
-            tick.style.opacity = appearance.opacity.toFixed(3);
-        }
+        const travel = Math.max(track.clientHeight - thumb.offsetHeight, 0);
+        thumb.style.transform = `translate3d(0, ${(next * travel).toFixed(1)}px, 0)`;
 
         control.setAttribute('aria-valuenow', String(Math.round(next * 100)));
     }, []);
 
     const progressFromClientY = useCallback((clientY: number) => {
-        const ticks = ticksRef.current;
-        if (!ticks) return 0;
-        const rect = ticks.getBoundingClientRect();
-        return clamp01((clientY - rect.top) / Math.max(rect.height, 1));
+        const track = trackRef.current;
+        const thumb = thumbRef.current;
+        if (!track || !thumb) return 0;
+        const rect = track.getBoundingClientRect();
+        const size = thumb.offsetHeight;
+        // The pointer holds the middle of the thumb.
+        return clamp01((clientY - rect.top - size / 2) / Math.max(rect.height - size, 1));
     }, []);
 
     const seekToClientY = useCallback((clientY: number) => {
@@ -59,24 +58,29 @@ export function PortfolioScrollbar({ label }: PortfolioScrollbarProps) {
     }, [paint, progressFromClientY, writeProgress]);
 
     useEffect(() => {
-        const ticks = ticksRef.current;
-        if (!ticks) return;
+        const track = trackRef.current;
+        if (!track) return;
 
-        function syncTickCount() {
-            if (!ticks) return;
-            const nextCount = tickCountForHeight(ticks.clientHeight);
-            setTickCount((current) => (current === nextCount ? current : nextCount));
+        function syncThumbSize() {
+            if (!track) return;
+            const visible = window.innerHeight / Math.max(document.documentElement.scrollHeight, 1);
+            const next = Math.round(Math.max(MIN_THUMB, track.clientHeight * visible));
+            setThumbSize((current) => (current === next ? current : next));
         }
 
-        syncTickCount();
+        syncThumbSize();
+        window.addEventListener('resize', syncThumbSize);
         if (typeof ResizeObserver === 'undefined') {
-            window.addEventListener('resize', syncTickCount);
-            return () => window.removeEventListener('resize', syncTickCount);
+            return () => window.removeEventListener('resize', syncThumbSize);
         }
 
-        const observer = new ResizeObserver(syncTickCount);
-        observer.observe(ticks);
-        return () => observer.disconnect();
+        const observer = new ResizeObserver(syncThumbSize);
+        observer.observe(track);
+        observer.observe(document.body);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', syncThumbSize);
+        };
     }, []);
 
     useEffect(() => {
@@ -92,7 +96,7 @@ export function PortfolioScrollbar({ label }: PortfolioScrollbarProps) {
             window.removeEventListener('scroll', handleScroll);
             window.removeEventListener('resize', handleScroll);
         };
-    }, [paint, readProgress, tickCount]);
+    }, [paint, readProgress, thumbSize]);
 
     const stopDragging = useCallback(() => {
         if (!draggingRef.current) return;
@@ -232,10 +236,8 @@ export function PortfolioScrollbar({ label }: PortfolioScrollbarProps) {
                 onLostPointerCapture={stopDragging}
                 onKeyDown={handleKeyDown}
             >
-                <div ref={ticksRef} className={styles.scrollbarTicks} aria-hidden="true">
-                    {Array.from({ length: tickCount }, (_, index) => (
-                        <span key={index} className={styles.scrollbarTick} />
-                    ))}
+                <div ref={trackRef} className={styles.scrollbarTrack} aria-hidden="true">
+                    <div ref={thumbRef} className={styles.scrollbarThumb} style={{ height: thumbSize }} />
                 </div>
             </div>
         </div>
