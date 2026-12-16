@@ -1,14 +1,9 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
-import { useState } from 'react';
-import { Icon } from '@/components/ui/icon';
 import { projectMarks } from '@/content/project-marks';
-import { getAboutPath } from '@/features/about/lib/paths';
-import { ArticleThemeToggle } from '@/features/articles/components/ArticleThemeToggle';
 import styles from '@/features/articles/components/article.module.css';
-import { ColumnMenuPanel, ColumnMenuToggle } from '@/features/portfolio/components/ColumnMenu';
+import { CardBackLinks, CardFacts, CardLinks, CardStack, SiteCard } from '@/features/portfolio/components/SiteCard';
 import type { CaseStudy, CaseStudySummary } from '../types';
 import type { CaseStudyPageCopy } from './CaseStudyPage';
 
@@ -18,120 +13,48 @@ type CaseStudySidebarProps = {
     copy: CaseStudyPageCopy;
 };
 
-function CaseStudyFacts({ study, copy }: Omit<CaseStudySidebarProps, 'others'>) {
+/** The project's facts, the other projects and the way back: the card on desktop, the end of the page on mobile. */
+function CaseStudyDetails({ study, others, copy }: CaseStudySidebarProps) {
     return (
-        <section className={styles.articleDetails}>
-            <dl className={styles.articleFacts}>
-                <div className={styles.articleByline}>
-                    <dt>{copy.projectLabel}</dt>
-                    <dd>{study.name}</dd>
-                </div>
-                <div className={styles.articleMeta}>
-                    <div>
-                        <dt className={styles.visuallyHidden}>{copy.yearLabel}</dt>
-                        <dd>{study.year} · {study.status}</dd>
-                    </div>
-                    <div>
-                        <dt className={styles.visuallyHidden}>{copy.roleLabel}</dt>
-                        <dd>{study.role}</dd>
-                    </div>
-                    <div>
-                        <dt className={styles.visuallyHidden}>{copy.typeLabel}</dt>
-                        <dd>{study.facets.join(' · ')}</dd>
-                    </div>
-                    <div>
-                        <dt className={styles.visuallyHidden}>{copy.stackLabel}</dt>
-                        <dd>{study.stack.join(' · ')}</dd>
-                    </div>
-                </div>
-            </dl>
-            {study.url ? <a className={styles.backLink} href={study.url} target="_blank" rel="noreferrer" style={{ marginTop: '1.25rem' }}>
-                <span>{copy.visit}</span>
-                <Icon name="arrow_outward" />
-            </a> : null}
-        </section>
+        <CardStack>
+            <CardFacts
+                label={copy.detailsLabel}
+                facts={[
+                    { label: copy.projectLabel, value: study.name },
+                    { label: copy.yearLabel, value: `${study.year} · ${study.status}` },
+                    { label: copy.roleLabel, value: study.role },
+                    { label: copy.typeLabel, value: study.facets.join(' · ') },
+                    { label: copy.stackLabel, value: study.stack.join(' · ') },
+                ]}
+            />
+            {study.url ? <CardLinks links={[{ href: study.url, title: copy.visit, external: true }]} /> : null}
+            <CardLinks
+                nav
+                label={copy.otherProjects}
+                links={others.map(other => ({ href: other.href, title: other.name, meta: other.year }))}
+            />
+            <CardBackLinks links={[{ href: `/${study.locale}#work`, label: copy.backToWork }]} />
+        </CardStack>
     );
 }
 
-function OtherCaseStudies({ others, copy }: Pick<CaseStudySidebarProps, 'others' | 'copy'>) {
-    return (
-        <nav className={styles.otherArticles} aria-label={copy.otherProjects}>
-            <p className={styles.sidebarLabel}>{copy.otherProjects}</p>
-            <ul>
-                {others.map(other => (
-                    <li key={other.slug}>
-                        <Link href={other.href}>
-                            <span>{other.year}</span>
-                            <strong>{other.name}</strong>
-                        </Link>
-                    </li>
-                ))}
-            </ul>
-        </nav>
-    );
-}
-
-function BackLink({ locale, label }: { locale: string; label: string }) {
-    return (
-        <Link href={`/${locale}#work`} className={styles.backLink}>
-            <Icon name="arrow_back" />
-            <span>{label}</span>
-        </Link>
-    );
-}
-
-/** Mobile only: the facts, the other projects and the way back, after the last line of the case study. */
-export function CaseStudyEnd({ study, others, copy }: CaseStudySidebarProps) {
+/** Mobile only: the card's details after the last line of the case study. */
+export function CaseStudyEnd(props: CaseStudySidebarProps) {
     return (
         <footer className={styles.mobileArticleEnd}>
-            <CaseStudyFacts study={study} copy={copy} />
-            <OtherCaseStudies others={others} copy={copy} />
-            <BackLink locale={study.locale} label={copy.backToWork} />
+            <CaseStudyDetails {...props} />
         </footer>
     );
 }
 
-export function CaseStudySidebar({ study, others, copy }: CaseStudySidebarProps) {
-    const [menuOpen, setMenuOpen] = useState(false);
-    const localeRoot = `/${study.locale}`;
+export function CaseStudySidebar(props: CaseStudySidebarProps) {
+    const { study, copy } = props;
 
     return (
         <>
-            <div className={styles.menuLayer}>
-                <ColumnMenuPanel
-                    open={menuOpen}
-                    label={copy.menuLabel}
-                    items={[
-                        { href: `${localeRoot}#top`, label: copy.menuHome },
-                        { href: `${localeRoot}#work`, label: copy.menuWork },
-                        { href: `${localeRoot}#articles`, label: copy.menuArticles },
-                        { href: `${localeRoot}#about`, label: copy.menuAbout },
-                        { href: getAboutPath(study.locale), label: copy.menuMe },
-                        { href: `${localeRoot}#contact`, label: copy.menuContact },
-                    ]}
-                    onNavigate={() => setMenuOpen(false)}
-                />
-            </div>
-
-            <aside className={styles.sidebar} aria-label={copy.detailsLabel} data-menu-open={menuOpen ? 'true' : undefined}>
-                <ArticleThemeToggle label={copy.themeToggle} />
-
-                <header className={styles.sidebarHeader}>
-                    <ColumnMenuToggle open={menuOpen} openLabel={copy.menuOpen} closeLabel={copy.menuClose} onToggle={() => setMenuOpen(current => !current)} />
-                    <Link href={localeRoot} className={styles.brand} aria-label={copy.homeLabel}>
-                        <Image src="/logotipo.svg" alt="" width={519} height={92} priority />
-                    </Link>
-                </header>
-
-                <div className={styles.sidebarBody}>
-                    <CaseStudyFacts study={study} copy={copy} />
-                    <OtherCaseStudies others={others} copy={copy} />
-                </div>
-
-                <div className={styles.sidebarFooter}>
-                    <BackLink locale={study.locale} label={copy.backToWork} />
-                </div>
-            </aside>
+            <SiteCard locale={study.locale} copy={copy}>
+                <CaseStudyDetails {...props} />
+            </SiteCard>
 
             <div className={styles.mobileArticleIntro}>
                 <section className={styles.articleDetails}>

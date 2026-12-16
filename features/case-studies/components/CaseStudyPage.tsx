@@ -34,6 +34,7 @@ export type CaseStudyPageCopy = {
     menuAbout: string;
     menuContact: string;
     menuMe: string;
+    contactAction: string;
 };
 
 export function CaseStudyPage({ study, others, copy, carouselCopy }: { study: CaseStudy; others: CaseStudySummary[]; copy: CaseStudyPageCopy; carouselCopy: CarouselCopy }) {
@@ -49,8 +50,6 @@ export function CaseStudyPage({ study, others, copy, carouselCopy }: { study: Ca
             </div>
 
             <CaseStudySidebar study={study} others={others} copy={copy} />
-
-            <div className={styles.headerScrim} aria-hidden="true" />
 
             <ArticleTitleBreadcrumb title={study.name} sectionLabel={copy.menuWork} sectionHref={`/${study.locale}#work`} targetId="case-study-title" />
 

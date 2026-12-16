@@ -131,42 +131,7 @@ div > a.projectLink:focus-visible {
     outline-offset: 4px;
 }
 
-.sidebarLinks {
-    display: flex;
-    flex-direction: column;
-    margin: clamp(3rem, 6vh, 4.5rem) 0 0;
-    padding: 0;
-    border-top: 1px solid var(--line);
-    list-style: none;
-}
-
-.sidebarLinks li { border-bottom: 1px solid var(--line); }
-
-.sidebarLinks a {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    padding: 1rem 0;
-    color: inherit;
-    font-size: 0.95rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: opacity 180ms ease;
-}
-
-.sidebarLinks a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
-
-.sidebarLinks svg {
-    flex: none;
-    width: 0.95rem;
-    height: 0.95rem;
-    color: var(--muted);
-    transition: color 180ms ease, transform 180ms ease;
-}
-
 @media (hover: hover) and (pointer: fine) {
-    .sidebarLinks:has(a:hover) a:not(:hover) { opacity: 0.38; }
-    .sidebarLinks a:hover svg { color: var(--heading-ink); transform: translate3d(0.12rem, -0.12rem, 0); }
     ul:has(a.projectLink:hover) a.projectLink:not(:hover) { opacity: 0.38; }
     div > a.projectLink:hover > svg { color: var(--heading-ink); transform: translate3d(0.12rem, -0.12rem, 0); }
 }

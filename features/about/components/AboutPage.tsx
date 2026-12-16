@@ -89,7 +89,6 @@ export function AboutPage({
 
             <AboutSidebar locale={locale} copy={copy} socialLinks={socialLinks} />
 
-            <div className={articleStyles.headerScrim} aria-hidden="true" />
 
             <ArticleTitleBreadcrumb
                 title={copy.title}

@@ -8,6 +8,8 @@ import {
     inkColor,
     progressForCoverage,
     revealedRows,
+    HALO_RADIUS,
+    haloFalloff,
     videoTimeFor,
     toneFor,
 } from './ascii-meadow';
@@ -91,5 +93,15 @@ describe('video timing', () => {
         expect(videoTimeFor(0.4, 0.4, 10)).toBe(0);
         expect(videoTimeFor(0.7, 0.4, 10)).toBeCloseTo(5);
         expect(videoTimeFor(1, 0.4, 10)).toBeCloseTo(10);
+    });
+});
+
+describe('cursor halo', () => {
+    it('glows most under the cursor and fades smoothly to its edge', () => {
+        expect(haloFalloff(0)).toBe(1);
+        expect(haloFalloff(HALO_RADIUS * 0.5)).toBeGreaterThan(haloFalloff(HALO_RADIUS * 0.8));
+        expect(haloFalloff(HALO_RADIUS * 0.95)).toBeLessThan(0.02);
+        expect(haloFalloff(HALO_RADIUS)).toBe(0);
+        expect(haloFalloff(HALO_RADIUS * 2)).toBe(0);
     });
 });

@@ -11,6 +11,8 @@ import {
     inkColor,
     luminance,
     revealedRows,
+    HALO_RADIUS,
+    haloFalloff,
     toneFor,
     videoTimeFor,
 } from '../lib/ascii-meadow';
@@ -20,6 +22,8 @@ const FONT_SIZE = 9;
 const LINE_HEIGHT = 11;
 const FONT = `500 ${FONT_SIZE}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
 const FRAME_MS = 1000 / 30;
+/** While the cursor halo glows the field draws at full rate so it follows the pointer smoothly. */
+const HALO_FRAME_MS = 1000 / 60;
 /** The build band counts as scrolling this long after the last scroll event (they arrive about once per frame). */
 const BAND_IDLE_MS = 80;
 
@@ -46,6 +50,22 @@ const SCENE_FOCUS_Y = 0.5;
 const IMAGE_ALPHA_LIGHT = 0.18;
 const IMAGE_ALPHA_DARK = 0.1;
 const GLYPH_ALPHA = 0.88;
+/** How strongly the halo lights a glyph at its core, on the faint grid and on the flower. */
+const HALO_AMBIENT = 0.42;
+const HALO_SCENE = 0.38;
+/** Seconds for the glow a glyph keeps after the cursor leaves it to fall to about a third. */
+const HALO_FADE = 0.42;
+/** Below this a glyph's glow is let go. */
+const HALO_FLOOR = 0.02;
+
+/** Surfaces on top of the field: hovering them is not hovering the field. */
+function coversPoint(element: Element | null, x: number, y: number) {
+    if (!element) return false;
+    const style = getComputedStyle(element);
+    if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) < 0.05) return false;
+    const rect = element.getBoundingClientRect();
+    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+}
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -121,6 +141,16 @@ export function AsciiField() {
         /** What each scene cell currently shows, so a new video frame only repaints the cells that changed. */
         let shownGlyphs: string[] = [];
         let shownColors: string[] = [];
+        let fronts: Float32Array = new Float32Array(0);
+        /** The glyph each faint grid cell shows, so the halo can brighten that same glyph. */
+        let ambientGlyphs: string[] = [];
+        /** Glow per cell, and the cells currently glowing, so the trail fades without scanning the grid. */
+        let glow: Float32Array = new Float32Array(0);
+        let glowing = new Set<number>();
+        let pointer: { x: number; y: number; target: Element | null } | null = null;
+        /** The halo only lights while the cursor moves; a resting cursor lets it fade. */
+        let pointerMoved = false;
+        let lastGlow = 0;
 
         function readColors() {
             const style = getComputedStyle(field!);
@@ -139,8 +169,10 @@ export function AsciiField() {
         function paintAmbientCell(column: number, row: number) {
             const x = column * cellWidth;
             const y = row * LINE_HEIGHT;
+            const character = glyph();
+            ambientGlyphs[row * columns + column] = character;
             ambientContext!.clearRect(x, y, cellWidth, LINE_HEIGHT);
-            ambientContext!.fillText(glyph(), x, y + 1);
+            ambientContext!.fillText(character, x, y + 1);
         }
 
         function buildAmbient() {
@@ -149,6 +181,9 @@ export function AsciiField() {
             prepareContext(ambientContext!);
             ambientContext!.globalAlpha = AMBIENT_ALPHA;
             ambientContext!.fillStyle = ink;
+            ambientGlyphs = new Array<string>(columns * rows);
+            glow = new Float32Array(columns * rows);
+            glowing = new Set();
             for (let row = 0; row < rows; row += 1) {
                 for (let column = 0; column < columns; column += 1) paintAmbientCell(column, row);
             }
@@ -265,7 +300,10 @@ export function AsciiField() {
         }
 
         function render() {
-            progress += (targetProgress - progress) * (reducedMotion ? 1 : PROGRESS_EASE);
+            // The scroll easing keeps its pace when the field draws faster under the halo.
+            const pace = haloActive() ? HALO_FRAME_MS / FRAME_MS : 1;
+            const ease = 1 - (1 - PROGRESS_EASE) ** pace;
+            progress += (targetProgress - progress) * (reducedMotion ? 1 : ease);
             if (Math.abs(targetProgress - progress) < 0.0005) progress = targetProgress;
 
             syncVideo();
@@ -275,12 +313,13 @@ export function AsciiField() {
             }
 
             if (!reducedMotion) {
-                const ambientMutations = Math.ceil(columns * rows * AMBIENT_MUTATION);
+                // At the faster halo rate the field still breathes at its usual pace.
+                const ambientMutations = Math.ceil(columns * rows * AMBIENT_MUTATION * pace);
                 for (let count = 0; count < ambientMutations; count += 1) {
                     paintAmbientCell(Math.floor(random() * columns), Math.floor(random() * rows));
                 }
                 if (videoReady && tones.length) {
-                    const sceneMutations = Math.ceil(tones.length * SCENE_MUTATION);
+                    const sceneMutations = Math.ceil(tones.length * SCENE_MUTATION * pace);
                     for (let count = 0; count < sceneMutations; count += 1) {
                         paintSceneCell(Math.floor(random() * tones.length), Math.floor(random() * 3) - 1);
                     }
@@ -288,7 +327,7 @@ export function AsciiField() {
             }
 
             // Each column is split at its own front: settled scene below, ambient grid above.
-            const fronts = new Float32Array(columns);
+            if (fronts.length !== columns) fronts = new Float32Array(columns);
             const settled = new Path2D();
             const unsettled = new Path2D();
             let anySettled = false;
@@ -350,13 +389,105 @@ export function AsciiField() {
                     }
                 }
             }
+            drawHalo();
             context!.globalAlpha = 1;
+        }
+
+        function haloActive() {
+            return glowing.size > 0;
+        }
+
+        /** Whether the pointer is over the open field rather than a card, a control or the text. */
+        function overField(x: number, y: number, target: Element | null) {
+            if (target?.closest('a, button, input, textarea, select, label, summary, [role="button"], nav, dialog, #work')) {
+                return false;
+            }
+            const panel = document.querySelector(`.${CSS.escape(styles.panel)}`);
+            const panelPainted = panel && getComputedStyle(panel).backgroundColor !== 'rgba(0, 0, 0, 0)';
+            if (panelPainted && coversPoint(panel, x, y)) return false;
+            const surfaces = document.querySelectorAll(
+                `.${CSS.escape(styles.sidebarBottom)}, .${CSS.escape(styles.processStage)}`,
+            );
+            for (const surface of surfaces) if (coversPoint(surface, x, y)) return false;
+            return true;
+        }
+
+        /**
+         * A soft halo under the cursor: the glyph it touches glows most, its
+         * neighbours less with distance, and the glow lingers briefly behind it
+         * as a fading trail. Each glyph is drawn again over itself in ink, so it
+         * brightens on dark paper and deepens on light paper.
+         */
+        function drawHalo() {
+            const now = performance.now();
+            const elapsed = lastGlow ? Math.min(0.1, (now - lastGlow) / 1000) : 0;
+            lastGlow = now;
+            const keep = Math.exp(-elapsed / HALO_FADE);
+            for (const cell of glowing) {
+                glow[cell] *= keep;
+                if (glow[cell] < HALO_FLOOR) {
+                    glow[cell] = 0;
+                    glowing.delete(cell);
+                }
+            }
+
+            if (pointer && pointerMoved && overField(pointer.x, pointer.y, pointer.target)) {
+                pointerMoved = false;
+                const rect = field!.getBoundingClientRect();
+                const x = pointer.x - rect.left;
+                const y = pointer.y - rect.top;
+                const firstRow = Math.max(0, Math.floor((y - HALO_RADIUS) / LINE_HEIGHT));
+                const lastRow = Math.min(rows - 1, Math.ceil((y + HALO_RADIUS) / LINE_HEIGHT));
+                const firstColumn = Math.max(0, Math.floor((x - HALO_RADIUS) / cellWidth));
+                const lastColumn = Math.min(columns - 1, Math.ceil((x + HALO_RADIUS) / cellWidth));
+                for (let row = firstRow; row <= lastRow; row += 1) {
+                    const dy = row * LINE_HEIGHT + LINE_HEIGHT / 2 - y;
+                    for (let column = firstColumn; column <= lastColumn; column += 1) {
+                        const dx = column * cellWidth + cellWidth / 2 - x;
+                        const light = haloFalloff(Math.hypot(dx, dy));
+                        if (light <= 0) continue;
+                        const cell = row * columns + column;
+                        if (light > glow[cell]) {
+                            glow[cell] = light;
+                            glowing.add(cell);
+                        }
+                    }
+                }
+            }
+            if (!glowing.size) return;
+
+            context!.fillStyle = ink;
+            for (const cell of glowing) {
+                const column = cell % columns;
+                const row = Math.floor(cell / columns);
+                const settled = videoReady && tones.length > 0 && rows - 1 - row < Math.floor(fronts[column] ?? 0);
+                const character = settled ? shownGlyphs[cell] : ambientGlyphs[cell];
+                if (!character || character === ' ') continue;
+                context!.globalAlpha = glow[cell] * (settled ? HALO_SCENE : HALO_AMBIENT);
+                context!.fillText(character, column * cellWidth, row * LINE_HEIGHT + 1);
+            }
+        }
+
+        function handlePointerMove(event: PointerEvent) {
+            if (reducedMotion || event.pointerType !== 'mouse') return;
+            pointer = {
+                x: event.clientX,
+                y: event.clientY,
+                target: event.target instanceof Element ? event.target : null,
+            };
+            pointerMoved = true;
+            requestFrame();
+        }
+
+        function handlePointerLeave() {
+            pointer = null;
         }
 
         function tick(now: number) {
             frame = 0;
             if (disposed || document.hidden) return;
-            if (now - lastFrame >= FRAME_MS - 1) {
+            const interval = haloActive() ? HALO_FRAME_MS : FRAME_MS;
+            if (now - lastFrame >= interval - 1) {
                 lastFrame = now;
                 render();
             }
@@ -419,6 +550,8 @@ export function AsciiField() {
         progress = targetProgress;
         window.addEventListener('resize', resize, { passive: true });
         window.addEventListener('scroll', readProgress, { passive: true });
+        window.addEventListener('pointermove', handlePointerMove, { passive: true });
+        document.documentElement.addEventListener('pointerleave', handlePointerLeave);
         document.addEventListener('visibilitychange', handleVisibility);
 
         return () => {
@@ -432,6 +565,8 @@ export function AsciiField() {
             themeObserver.disconnect();
             window.removeEventListener('resize', resize);
             window.removeEventListener('scroll', readProgress);
+            window.removeEventListener('pointermove', handlePointerMove);
+            document.documentElement.removeEventListener('pointerleave', handlePointerLeave);
             document.removeEventListener('visibilitychange', handleVisibility);
         };
     }, []);

@@ -1012,7 +1012,7 @@
      */
     .siteShell {
         --panel-content-top: 0.5rem;
-        --panel-content-bottom: 1.5rem;
+        --panel-content-bottom: 0px;
     }
 
     .sidebar::before {

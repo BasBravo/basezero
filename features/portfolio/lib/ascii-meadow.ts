@@ -144,3 +144,16 @@ export function inkColor(
     const ink = (value: number, base: number) => clamp(base + quantise((saturate(value) * 0.7 - base) * weight));
     return `rgb(${ink(red, paper[0])},${ink(green, paper[1])},${ink(blue, paper[2])})`;
 }
+
+/** Reach of the cursor halo over the field, in pixels. */
+export const HALO_RADIUS = 78;
+
+/**
+ * Light the cursor halo casts on a glyph `distance` pixels away: full at the
+ * cursor, easing smoothly to nothing at the edge of the halo.
+ */
+export function haloFalloff(distance: number): number {
+    if (distance >= HALO_RADIUS) return 0;
+    const t = 1 - (distance / HALO_RADIUS) ** 2;
+    return t * t;
+}

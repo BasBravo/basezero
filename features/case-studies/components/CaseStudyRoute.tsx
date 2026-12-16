@@ -67,6 +67,7 @@ export async function CaseStudyRoute({ locale, slug }: { locale: CaseStudyLocale
                     menuAbout: portfolioT('menu.about'),
                     menuContact: portfolioT('menu.contact'),
                     menuMe: portfolioT('menu.me'),
+                    contactAction: portfolioT('contactAction'),
                 }}
             />
         </>

@@ -43,6 +43,7 @@ export type ArticlePageCopy = {
     menuAbout: string;
     menuContact: string;
     menuMe: string;
+    contactAction: string;
 };
 
 export function ArticlePage({
@@ -72,8 +73,6 @@ export function ArticlePage({
                 formattedDate={formattedDate}
                 copy={copy}
             />
-
-            <div className={styles.headerScrim} aria-hidden="true" />
 
             <ArticleTitleBreadcrumb
                 title={article.title}

@@ -30,6 +30,7 @@ export type ArticlesIndexCopy = {
     menuContact: string;
     menuMe: string;
     studio: string;
+    contactAction: string;
 };
 
 type Props = {
@@ -71,8 +72,6 @@ export function ArticlesIndexPage({ locale, copy, articles, count, latest, readi
             </div>
 
             <ArticlesIndexSidebar locale={locale} copy={copy} count={count} latest={latest} rssHref={rssHref} />
-
-            <div className={styles.headerScrim} aria-hidden="true" />
 
             <ArticleTitleBreadcrumb
                 title={copy.title}

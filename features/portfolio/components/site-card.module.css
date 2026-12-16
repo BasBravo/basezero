@@ -1,0 +1,377 @@
+/*
+ * The home's floating card, shared by every inner page. Its tokens (widths,
+ * radii, morph) live on the page shell, so the card, the theme button and the
+ * page's main column all agree on them.
+ */
+.card {
+    position: fixed;
+    z-index: 80;
+    top: var(--panel-gap);
+    bottom: calc(var(--panel-gap) + var(--footer-card-height) + var(--footer-card-gap));
+    left: var(--panel-gap);
+    display: flex;
+    width: var(--panel-width);
+    flex-direction: column;
+    border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+    border-radius: var(--radius-card);
+    corner-shape: var(--corner-shape, round);
+    background: var(--panel-bg);
+    color: var(--ink);
+    transition:
+        bottom var(--morph),
+        width var(--morph),
+        background-color 220ms ease,
+        border-color 220ms ease;
+}
+
+/* Toolbar: the menu button on the left, the wordmark on the card's centre line. */
+.header {
+    --toolbar-button: 2.5rem;
+    position: relative;
+    z-index: 2;
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: var(--toolbar-button) 1fr var(--toolbar-button);
+    align-items: center;
+    padding: calc(var(--sidebar-header-inset) - 0.25rem) 0.75rem 0;
+}
+
+.brand {
+    position: relative;
+    z-index: 1;
+    display: block;
+    grid-column: 2;
+    justify-self: center;
+    width: 7.5rem;
+    line-height: 0;
+}
+
+.brand img {
+    display: block;
+    width: 100%;
+    height: auto;
+    opacity: 0;
+}
+
+.brand::before {
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    content: '';
+    mask: url('/logotipo.svg') center / contain no-repeat;
+    pointer-events: none;
+}
+
+.brand:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+
+/* Holds the menu, which places itself against this box's edges, and the body. */
+.top {
+    --sidebar-pad-x: 0px;
+    --mobile-controls-right: 0px;
+    position: relative;
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+}
+
+/* The page's details scroll inside the card and fade out under the toolbar. */
+.body {
+    min-height: 0;
+    flex: 1;
+    padding: 2rem var(--card-pad-x) 2rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 1.75rem, #000 calc(100% - 1.75rem), transparent 100%);
+    transition: opacity 260ms ease 220ms;
+}
+
+.body::-webkit-scrollbar { display: none; }
+
+.card[data-menu-open='true'] {
+    bottom: calc(100% - var(--panel-gap) - var(--menu-card-height));
+    width: var(--menu-card-width);
+}
+
+.card[data-menu-open='true'] .body {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 120ms ease;
+}
+
+/* Desktop footer: a second small card that rides along below the main one. */
+.footer {
+    position: fixed;
+    z-index: 80;
+    top: calc(100dvh - var(--panel-gap) - var(--footer-card-height));
+    left: var(--panel-gap);
+    display: flex;
+    width: var(--panel-width);
+    height: var(--footer-card-height);
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0 0.625rem 0 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+    border-radius: var(--radius-card);
+    corner-shape: var(--corner-shape, round);
+    background: var(--panel-bg);
+    color: var(--ink);
+    transition:
+        top var(--morph),
+        width var(--morph),
+        background-color 220ms ease,
+        border-color 220ms ease;
+}
+
+.footer[data-menu-open='true'] {
+    top: calc(var(--panel-gap) + var(--menu-card-height) + var(--footer-card-gap));
+    width: var(--menu-card-width);
+}
+
+button.themeToggle {
+    top: calc(var(--panel-gap) + var(--sidebar-header-inset) - 0.25rem);
+}
+
+/*
+ * Contents. Section labels sit above inset grouped blocks: a tinted rounded
+ * block whose rows are split by hairlines that start at the text.
+ */
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.section { margin: 0; }
+
+.sectionLabel {
+    margin: 0 0 0.5rem 1rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 560;
+    letter-spacing: -0.005em;
+    line-height: 1.3;
+}
+
+.group {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--radius-group);
+    corner-shape: var(--corner-shape, round);
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
+    list-style: none;
+}
+
+.group > * + * {
+    background: linear-gradient(var(--line), var(--line)) 1rem 0 / calc(100% - 1rem) 1px no-repeat;
+}
+
+.fact {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+}
+
+.fact dt {
+    flex: none;
+    color: var(--muted);
+}
+
+.fact dd {
+    margin: 0;
+    min-width: 0;
+    font-weight: 500;
+    text-align: right;
+    text-wrap: pretty;
+}
+
+.fact:not(:has(dt)) dd {
+    color: var(--muted);
+    font-weight: 400;
+    text-align: left;
+}
+
+.link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: 0.2rem;
+    column-gap: 0.85rem;
+    padding: 0.8rem 1rem;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 140ms ease;
+}
+
+.link:active { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.link:focus-visible { outline: 1px solid currentColor; outline-offset: -2px; }
+
+.linkTitle {
+    grid-column: 1;
+    font-size: 0.9375rem;
+    font-weight: 540;
+    letter-spacing: -0.012em;
+    line-height: 1.3;
+}
+
+.linkMeta {
+    grid-column: 1;
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.3;
+}
+
+.linkIcon {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    width: 1.1rem;
+    height: 1.1rem;
+    color: color-mix(in srgb, var(--ink) 35%, transparent);
+    stroke-width: 2;
+    transition: transform 180ms ease, color 180ms ease;
+}
+
+.empty {
+    margin: 0;
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-group);
+    corner-shape: var(--corner-shape, round);
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.back.back {
+    margin: 0;
+    padding-left: 0.75rem;
+}
+
+.back svg { width: 1rem; height: 1rem; stroke-width: 2; }
+
+@media (hover: hover) and (pointer: fine) {
+    .link:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+
+    .link:hover .linkIcon {
+        color: var(--muted);
+        transform: translate3d(0.15rem, 0, 0);
+    }
+}
+
+/* On desktop the card and its footer take the page's opposite theme, as on the home. */
+@media (min-width: 801px) {
+    :global(html:not([data-theme='dark'])) :is(.card, .footer) {
+        --paper: color-mix(in srgb, #232323 var(--panel-opacity), #f2eee6);
+        --ink: #f2eee6;
+        --muted: rgba(242, 238, 230, 0.56);
+        --line: rgba(242, 238, 230, 0.16);
+        --panel-bg: color-mix(in srgb, #232323 var(--panel-opacity), transparent);
+    }
+
+    :global(html[data-theme='dark']) :is(.card, .footer) {
+        --paper: color-mix(in srgb, #f2eee6 var(--panel-opacity), #232323);
+        --ink: #232323;
+        --muted: rgba(35, 35, 35, 0.6);
+        --line: rgba(35, 35, 35, 0.16);
+        --panel-bg: color-mix(in srgb, #f2eee6 var(--panel-opacity), transparent);
+    }
+}
+
+/*
+ * On a phone the card becomes the frosted bars of the home: the toolbar along
+ * the top, with the menu dropping down below it, and the footer along the
+ * bottom. The details move to the end of the page.
+ */
+@media (max-width: 800px) {
+    .card {
+        top: 0;
+        right: 0;
+        bottom: auto;
+        left: 0;
+        width: auto;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        transition: none;
+    }
+
+    /* The frosted bar is its own layer, so the menu below can frost what is behind it too. */
+    .card::before {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+        background: color-mix(in srgb, var(--paper) 86%, transparent);
+        content: '';
+        -webkit-backdrop-filter: blur(14px) saturate(1.15);
+        backdrop-filter: blur(14px) saturate(1.15);
+    }
+
+    .card[data-menu-open='true'] {
+        bottom: auto;
+        width: auto;
+    }
+
+    .header {
+        --toolbar-button: 2.75rem;
+        padding:
+            max(0.625rem, env(safe-area-inset-top))
+            0.75rem
+            0.5rem;
+    }
+
+    .top {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+    }
+
+    .body { display: none; }
+
+    .footer {
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: auto;
+        height: auto;
+        padding:
+            0.5rem
+            max(0.75rem, env(safe-area-inset-right))
+            max(0.5rem, env(safe-area-inset-bottom))
+            max(var(--mobile-edge-x), env(safe-area-inset-left));
+        border: 0;
+        border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+        border-radius: 0;
+        background: color-mix(in srgb, var(--paper) 86%, transparent);
+        -webkit-backdrop-filter: blur(14px) saturate(1.15);
+        backdrop-filter: blur(14px) saturate(1.15);
+        transition: background-color 220ms ease;
+    }
+
+    .footer[data-menu-open='true'] {
+        top: auto;
+        width: auto;
+    }
+
+    button.themeToggle { top: max(0.625rem, env(safe-area-inset-top)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card,
+    .footer,
+    .body { transition: none; }
+}

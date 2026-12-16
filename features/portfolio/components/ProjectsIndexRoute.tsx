@@ -35,13 +35,13 @@ export async function ProjectsIndexRoute({ locale }: { locale: string }) {
         menuOpen: p('menu.open'), menuClose: p('menu.close'), menuLabel: p('menu.label'),
         menuHome: p('menu.home'), menuWork: p('menu.work'), menuArticles: p('menu.articles'),
         menuAbout: p('menu.about'), menuContact: p('menu.contact'), menuMe: p('menu.me'), studio: p('menu.home'),
+        contactAction: p('contactAction'),
     };
     return (
         <div className={styles.articleShell}>
             <a href="#projects-content" className={styles.skipLink}>{copy.skip}</a>
             <div className={styles.articleScroll}><PortfolioScrollbar label={copy.scrollbar} /></div>
             <ArticlesIndexSidebar locale={locale} copy={copy} count={count} latest="" />
-            <div className={styles.headerScrim} aria-hidden="true" />
             <ArticleTitleBreadcrumb title={title} sectionLabel={copy.studio} sectionHref={`/${locale}`} targetId="projects-title" />
             <main id="projects-content" className={styles.articleMain}>
                 <section>

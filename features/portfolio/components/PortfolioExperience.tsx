@@ -7,6 +7,7 @@ import { ArrowRight, ArrowUpRight, ChevronRight, Moon, Sun } from 'lucide-react'
 import type { ArticleSummary } from '@/features/articles/types';
 import type { PortfolioProject } from '@/content/portfolio-projects';
 import { AsciiField } from './AsciiField';
+import { CONTACT_EMAIL } from '../lib/contact';
 import { ColumnMenuPanel, ColumnMenuToggle, type ColumnMenuItem } from './ColumnMenu';
 import { FadeInTitle } from './FadeInTitle';
 import { GrowthNarrative } from './GrowthNarrative';
@@ -56,7 +57,6 @@ export type PortfolioCopy = {
     }>;
 };
 
-const CONTACT_EMAIL = 'hello@basezero.dev';
 
 type PortfolioExperienceProps = {
     copy: PortfolioCopy;
@@ -100,7 +100,11 @@ function useClipToPanel(panelRef: React.RefObject<HTMLElement | null>, contentRe
             const bottom = Math.max(0, rect.bottom - (box.bottom - footerSpace));
             const left = Math.max(0, box.left - rect.left);
             const right = Math.max(0, rect.right - box.right);
-            content!.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
+            // When the text runs to the card's bottom edge it follows the card's rounded corners there.
+            const corner = footerSpace < 1 ? parseFloat(style.borderBottomLeftRadius) || 0 : 0;
+            content!.style.clipPath = corner
+                ? `inset(${top}px ${right}px ${bottom}px ${left}px round 0 0 ${corner}px ${corner}px)`
+                : `inset(${top}px ${right}px ${bottom}px ${left}px)`;
         }
 
         function schedule() {
