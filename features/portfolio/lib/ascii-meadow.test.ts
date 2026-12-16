@@ -8,8 +8,9 @@ import {
     inkColor,
     progressForCoverage,
     revealedRows,
-    HALO_RADIUS,
-    haloFalloff,
+    PUSH_DISTANCE,
+    PUSH_RADIUS,
+    pushFor,
     videoTimeFor,
     toneFor,
 } from './ascii-meadow';
@@ -96,12 +97,19 @@ describe('video timing', () => {
     });
 });
 
-describe('cursor halo', () => {
-    it('glows most under the cursor and fades smoothly to its edge', () => {
-        expect(haloFalloff(0)).toBe(1);
-        expect(haloFalloff(HALO_RADIUS * 0.5)).toBeGreaterThan(haloFalloff(HALO_RADIUS * 0.8));
-        expect(haloFalloff(HALO_RADIUS * 0.95)).toBeLessThan(0.02);
-        expect(haloFalloff(HALO_RADIUS)).toBe(0);
-        expect(haloFalloff(HALO_RADIUS * 2)).toBe(0);
+describe('cursor push', () => {
+    it('moves the glyphs nearest the cursor most and fades to nothing at its reach', () => {
+        expect(pushFor(0)).toBe(0);
+        expect(pushFor(12)).toBeGreaterThan(pushFor(36));
+        expect(pushFor(36)).toBeGreaterThan(pushFor(60));
+        expect(pushFor(PUSH_RADIUS * 0.95)).toBeLessThan(0.1);
+        expect(pushFor(PUSH_RADIUS)).toBe(0);
+        expect(pushFor(PUSH_RADIUS * 2)).toBe(0);
+    });
+
+    it('stays subtle: never more than about a glyph', () => {
+        for (let distance = 0; distance < PUSH_RADIUS; distance += 0.5) {
+            expect(pushFor(distance)).toBeLessThanOrEqual(PUSH_DISTANCE);
+        }
     });
 });

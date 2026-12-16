@@ -145,15 +145,21 @@ export function inkColor(
     return `rgb(${ink(red, paper[0])},${ink(green, paper[1])},${ink(blue, paper[2])})`;
 }
 
-/** Reach of the cursor halo over the field, in pixels. */
-export const HALO_RADIUS = 78;
+/** Reach of the cursor's push over the field, in pixels. */
+export const PUSH_RADIUS = 72;
+/** Furthest a glyph moves aside, in pixels: about one glyph's width. */
+export const PUSH_DISTANCE = 6;
+/** Within this the push eases in, so the glyph right under the cursor does not flip sides as it crosses. */
+const PUSH_CORE = 7;
 
 /**
- * Light the cursor halo casts on a glyph `distance` pixels away: full at the
- * cursor, easing smoothly to nothing at the edge of the halo.
+ * How far a glyph `distance` pixels from the cursor moves away from it: most
+ * for the glyphs closest to the cursor, easing smoothly to nothing at the
+ * edge of its reach.
  */
-export function haloFalloff(distance: number): number {
-    if (distance >= HALO_RADIUS) return 0;
-    const t = 1 - (distance / HALO_RADIUS) ** 2;
-    return t * t;
+export function pushFor(distance: number): number {
+    if (distance >= PUSH_RADIUS) return 0;
+    const t = 1 - (distance / PUSH_RADIUS) ** 2;
+    const core = distance / Math.hypot(distance, PUSH_CORE);
+    return PUSH_DISTANCE * t * t * core;
 }
