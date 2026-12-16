@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Moon, Sun } from 'l
 import { getAboutPath } from '@/features/about/lib/paths';
 import { getArticlesPath } from '@/features/articles/lib/paths';
 import { CONTACT_EMAIL } from '../lib/contact';
+import { AsciiField } from './AsciiField';
 import { lastPage, markLeaving } from '../lib/navigation';
 import { ColumnMenuPanel, ColumnMenuToggle, type ColumnMenuItem } from './ColumnMenu';
 import portfolioStyles from './portfolio.module.css';
@@ -129,6 +130,8 @@ export function SiteCard({
 
     return (
         <>
+            <AsciiField mode="ambient" className={styles.field} />
+
             <button
                 className={`${portfolioStyles.themeToggle} ${styles.themeToggle}`}
                 type="button"
@@ -142,6 +145,7 @@ export function SiteCard({
             <aside
                 ref={cardRef}
                 className={styles.card}
+                data-field-cover
                 aria-label={copy.detailsLabel}
                 data-menu-open={open}
                 style={{ '--menu-items': menuItems.length } as CSSProperties}
@@ -183,6 +187,7 @@ export function SiteCard({
             <div
                 ref={footerRef}
                 className={styles.footer}
+                data-field-cover
                 data-menu-open={open}
                 style={{ '--menu-items': menuItems.length } as CSSProperties}
             >

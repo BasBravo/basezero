@@ -493,6 +493,9 @@ button.themeToggle {
     object-position: 50% 25%;
 }
 
+/* The home's ASCII field, behind the page's content rather than over it. */
+.field.field { z-index: 0; }
+
 /* On desktop the card and its footer take the page's opposite theme, as on the home. */
 @media (min-width: 801px) {
     :global(html:not([data-theme='dark'])) :is(.card, .footer) {

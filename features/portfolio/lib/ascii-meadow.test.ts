@@ -8,8 +8,11 @@ import {
     inkColor,
     progressForCoverage,
     revealedRows,
+    FADE_END,
+    FADE_START,
     PUSH_DISTANCE,
     PUSH_RADIUS,
+    fadeFor,
     pushFor,
     videoTimeFor,
     toneFor,
@@ -111,5 +114,33 @@ describe('cursor push', () => {
         for (let distance = 0; distance < PUSH_RADIUS; distance += 0.5) {
             expect(pushFor(distance)).toBeLessThanOrEqual(PUSH_DISTANCE);
         }
+    });
+});
+
+describe('inner page fade', () => {
+    it('shows every glyph above the fade and none below it', () => {
+        expect(fadeFor(0, 0, 0)).toBe(1);
+        expect(fadeFor(FADE_START, 0, 0)).toBe(1);
+        expect(fadeFor(FADE_END, 1, 1)).toBe(0);
+        expect(fadeFor(0.95, 0.99, 0.99)).toBe(0);
+    });
+
+    it('drops glyphs at their own depth and thins those that remain', () => {
+        const middle = (FADE_START + FADE_END) / 2;
+        expect(fadeFor(middle, 0.1, 0.1)).toBe(0);
+        expect(fadeFor(middle, 0.9, 0.9)).toBeGreaterThan(0);
+        expect(fadeFor(middle, 0.9, 0.9)).toBeLessThan(1);
+    });
+
+    it('loses more glyphs the deeper it goes', () => {
+        const shown = (depth: number) => {
+            let count = 0;
+            for (let noise = 0; noise < 1; noise += 0.05) {
+                for (let step = 0; step < 1; step += 0.05) if (fadeFor(depth, noise, step) > 0) count += 1;
+            }
+            return count;
+        };
+        expect(shown(0.65)).toBeGreaterThan(shown(0.72));
+        expect(shown(0.72)).toBeGreaterThan(shown(0.8));
     });
 });

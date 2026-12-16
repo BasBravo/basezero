@@ -12,6 +12,7 @@ import {
     luminance,
     revealedRows,
     PUSH_RADIUS,
+    fadeFor,
     pushFor,
     toneFor,
     videoTimeFor,
@@ -62,6 +63,9 @@ const SPRING_REST = 0.03;
 /** Offsets smaller than this are drawn in place; there is nothing to see. */
 const SPRING_VISIBLE = 0.15;
 
+/** Columns that step out of the inner pages' fade together, so its edge breaks up in steps. */
+const FADE_STEP_COLUMNS = 4;
+
 /** Surfaces on top of the field: hovering them is not hovering the field. */
 function coversPoint(element: Element | null, x: number, y: number) {
     if (!element) return false;
@@ -82,7 +86,13 @@ const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
  * cells just above the front flicker as they compile. On light paper the
  * X-ray is shown as its negative, dark lines on paper.
  */
-export function AsciiField() {
+/**
+ * `bloom` is the home's field, with the flower built and scrubbed by the
+ * scroll. `ambient` is the inner pages' field: only the faint grid, its
+ * breeze and the cursor's push, dissolving unevenly towards the foot of the
+ * view.
+ */
+export function AsciiField({ mode = 'bloom', className }: { mode?: 'bloom' | 'ambient'; className?: string }) {
     const fieldRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -93,8 +103,12 @@ export function AsciiField() {
         if (!field || !canvas || !context) return;
 
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const bloom = mode === 'bloom';
         const random = createRandom(20261216);
         const glyph = () => SCRAMBLE_GLYPHS[Math.floor(random() * SCRAMBLE_GLYPHS.length)];
+        /** Stable 0..1 noise for a number and a salt. */
+        const hashNoise = (value: number, salt: number) =>
+            (Math.imul((value + 1) ^ Math.imul(salt, 0x9e3779b1), 0x85ebca6b) >>> 0) / 4294967296;
         /** Stable 0..1 noise per cell and seed, so the build band can hold still between scrolls. */
         const bandNoise = (cell: number, salt: number) =>
             (Math.imul((cell + 1) ^ Math.imul(bandSeed + salt, 0x9e3779b1), 0x85ebca6b) >>> 0) / 4294967296;
@@ -144,6 +158,8 @@ export function AsciiField() {
         let lastScroll = -Infinity;
         /** What each scene cell currently shows, so a new video frame only repaints the cells that changed. */
         let shownGlyphs: string[] = [];
+        /** How strongly each faint grid cell shows: 1 on the home, fading towards the foot of the view elsewhere. */
+        let ambientFade: Float32Array = new Float32Array(0);
         let shownColors: string[] = [];
         let fronts: Float32Array = new Float32Array(0);
         /** Offset and velocity per cell, and the cells currently moving, so the spring runs without scanning the grid. */
@@ -178,7 +194,10 @@ export function AsciiField() {
             const x = column * cellWidth;
             const y = row * LINE_HEIGHT;
             const character = glyph();
+            const fade = ambientFade[row * columns + column] ?? 1;
             ambientContext!.clearRect(x, y, cellWidth, LINE_HEIGHT);
+            if (fade <= 0) return;
+            ambientContext!.globalAlpha = AMBIENT_ALPHA * fade;
             ambientContext!.fillText(character, x, y + 1);
         }
 
@@ -189,6 +208,16 @@ export function AsciiField() {
             ambientContext!.globalAlpha = AMBIENT_ALPHA;
             ambientContext!.fillStyle = ink;
             const cells = columns * rows;
+            ambientFade = new Float32Array(cells).fill(1);
+            if (!bloom) {
+                for (let row = 0; row < rows; row += 1) {
+                    const depth = (row + 0.5) * LINE_HEIGHT / height;
+                    for (let column = 0; column < columns; column += 1) {
+                        const cell = row * columns + column;
+                        ambientFade[cell] = fadeFor(depth, hashNoise(cell, 17), hashNoise(Math.floor(column / FADE_STEP_COLUMNS), 31));
+                    }
+                }
+            }
             offsetX = new Float32Array(cells);
             offsetY = new Float32Array(cells);
             velocityX = new Float32Array(cells);
@@ -292,12 +321,12 @@ export function AsciiField() {
         }
 
         function readProgress() {
-            const growth = document.getElementById('growth');
+            pointerDirty = true;
+            const growth = bloom ? document.getElementById('growth') : null;
             if (!growth) return;
             const rect = growth.getBoundingClientRect();
             targetProgress = clamp01(-rect.top / Math.max(rect.height - window.innerHeight, 1));
             lastScroll = performance.now();
-            pointerDirty = true;
             if (reducedMotion) progress = targetProgress;
             requestFrame();
         }
@@ -420,9 +449,10 @@ export function AsciiField() {
 
         /** Whether the pointer is over the open field rather than a card, a control or the text. */
         function overField(x: number, y: number, target: Element | null) {
-            if (target?.closest('a, button, input, textarea, select, label, summary, [role="button"], nav, dialog, #work')) {
+            if (target?.closest('a, button, input, textarea, select, label, summary, [role="button"], nav, dialog, #work, [data-field-cover]')) {
                 return false;
             }
+            if (!bloom) return true;
             const panel = document.querySelector(`.${CSS.escape(styles.panel)}`);
             const panelPainted = panel && getComputedStyle(panel).backgroundColor !== 'rgba(0, 0, 0, 0)';
             if (panelPainted && coversPoint(panel, x, y)) return false;
@@ -617,16 +647,19 @@ export function AsciiField() {
             video.play().then(() => video.pause()).catch(() => undefined);
         }
 
-        video.addEventListener('loadedmetadata', handleMetadata, { once: true });
-        video.addEventListener('loadeddata', handleVideoReady);
-        video.addEventListener('seeked', handleSeeked);
-        video.src = SCENE_SRC;
-        video.load();
+        if (bloom) {
+            video.addEventListener('loadedmetadata', handleMetadata, { once: true });
+            video.addEventListener('loadeddata', handleVideoReady);
+            video.addEventListener('seeked', handleSeeked);
+            video.src = SCENE_SRC;
+            video.load();
+        }
 
         resize();
         readProgress();
         progress = targetProgress;
         window.addEventListener('resize', resize, { passive: true });
+        // Elsewhere the scroll only moves what covers the field, so the cursor's place on it is checked again.
         window.addEventListener('scroll', readProgress, { passive: true });
         window.addEventListener('pointermove', handlePointerMove, { passive: true });
         document.documentElement.addEventListener('pointerleave', handlePointerLeave);
@@ -647,10 +680,10 @@ export function AsciiField() {
             document.documentElement.removeEventListener('pointerleave', handlePointerLeave);
             document.removeEventListener('visibilitychange', handleVisibility);
         };
-    }, []);
+    }, [mode]);
 
     return (
-        <div ref={fieldRef} className={styles.field}>
+        <div ref={fieldRef} className={className ? `${styles.field} ${className}` : styles.field}>
             <canvas ref={canvasRef} className={styles.asciiCanvas} aria-hidden="true" />
         </div>
     );

@@ -163,3 +163,24 @@ export function pushFor(distance: number): number {
     const core = distance / Math.hypot(distance, PUSH_CORE);
     return PUSH_DISTANCE * t * t * core;
 }
+
+/** On the inner pages the field covers the view fully down to here, as a share of its height… */
+export const FADE_START = 0.6;
+/** …and has dissolved completely by here. */
+export const FADE_END = 0.85;
+
+/**
+ * How strongly a glyph of the inner pages' field shows, from 1 to 0, at
+ * `depth` (0 at the top of the view, 1 at the bottom). Above the fade every
+ * glyph shows; within it each glyph drops out at its own point, set by its
+ * own `noise` and its column group's `step` (both 0..1), so the rows break
+ * up unevenly and in steps, and the glyphs that remain grow fainter.
+ */
+export function fadeFor(depth: number, noise: number, step: number): number {
+    if (depth <= FADE_START) return 1;
+    if (depth >= FADE_END) return 0;
+    const through = (depth - FADE_START) / (FADE_END - FADE_START);
+    const dropsAt = 0.6 * noise + 0.4 * step;
+    if (through >= dropsAt) return 0;
+    return 1 - 0.6 * through;
+}
