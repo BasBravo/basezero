@@ -73,6 +73,7 @@ export default async function ArticlesIndexRoute({ params }: Props) {
         menuMe: portfolioT('menu.me'),
         studio: portfolioT('menu.home'),
         contactAction: portfolioT('contactAction'),
+        menuBack: portfolioT('menu.back'),
     };
 
     return (

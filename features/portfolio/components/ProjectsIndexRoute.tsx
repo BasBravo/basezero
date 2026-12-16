@@ -35,7 +35,7 @@ export async function ProjectsIndexRoute({ locale }: { locale: string }) {
         menuOpen: p('menu.open'), menuClose: p('menu.close'), menuLabel: p('menu.label'),
         menuHome: p('menu.home'), menuWork: p('menu.work'), menuArticles: p('menu.articles'),
         menuAbout: p('menu.about'), menuContact: p('menu.contact'), menuMe: p('menu.me'), studio: p('menu.home'),
-        contactAction: p('contactAction'),
+        contactAction: p('contactAction'), menuBack: p('menu.back'),
     };
     return (
         <div className={styles.articleShell}>

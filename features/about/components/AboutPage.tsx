@@ -56,6 +56,7 @@ export type AboutPageCopy = {
     menuAbout: string;
     menuContact: string;
     menuMe: string;
+    menuBack: string;
 };
 
 function ListItem({ children }: { children: React.ReactNode }) {

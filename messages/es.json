@@ -188,7 +188,8 @@
       "about": "Estudio",
       "articles": "Artículos",
       "contact": "Contacto",
-      "me": "Sobre mí"
+      "me": "Sobre mí",
+      "back": "Atrás"
     },
     "scrollbar": "Posición de la página",
     "about": {
@@ -487,9 +488,6 @@
     "skip": "Saltar al caso de estudio",
     "backToWork": "Volver a los proyectos",
     "detailsLabel": "Ficha del proyecto",
-    "projectLabel": "Proyecto",
-    "yearLabel": "Año y estado",
-    "roleLabel": "Rol",
     "typeLabel": "Tipo",
     "stackLabel": "Tecnología",
     "visit": "Visitar {name}",

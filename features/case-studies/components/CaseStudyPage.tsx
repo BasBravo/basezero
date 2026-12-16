@@ -16,9 +16,6 @@ export type CaseStudyPageCopy = {
     themeToggle: string;
     scrollbar: string;
     detailsLabel: string;
-    projectLabel: string;
-    yearLabel: string;
-    roleLabel: string;
     typeLabel: string;
     stackLabel: string;
     visit: string;
@@ -35,6 +32,7 @@ export type CaseStudyPageCopy = {
     menuContact: string;
     menuMe: string;
     contactAction: string;
+    menuBack: string;
 };
 
 export function CaseStudyPage({ study, others, copy, carouselCopy }: { study: CaseStudy; others: CaseStudySummary[]; copy: CaseStudyPageCopy; carouselCopy: CarouselCopy }) {
@@ -42,7 +40,7 @@ export function CaseStudyPage({ study, others, copy, carouselCopy }: { study: Ca
     const content = study.content.replace(/^!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)[ \t]*$/gm, (match, src: string) => carouselImages.has(src) ? '' : match);
     const parts = content.split(/<!-- carousel:([\w-]+) -->/g);
     return (
-        <div className={styles.articleShell}>
+        <div className={`${styles.articleShell} ${styles.detailShell}`}>
             <a href="#case-study-content" className={styles.skipLink}>{copy.skip}</a>
 
             <div className={styles.articleScroll}>

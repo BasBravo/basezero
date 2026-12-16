@@ -1,6 +1,11 @@
 .articleShell {
-    /* The home's card, in the same fixed sizes (see site-card.module.css). */
-    --sidebar-width: 452px;
+    /*
+     * The home's card, a little narrower here (see site-card.module.css).
+     * --home-panel-width is the home card's width, which the card morphs
+     * from when the visitor arrives from the home.
+     */
+    --sidebar-width: 404px;
+    --home-panel-width: 440px;
     --sidebar-pad-x: 2rem;
     --card-pad-x: 1.5rem;
     --sidebar-header-inset: 0.9rem;
@@ -43,7 +48,8 @@
 
 @media (min-width: 1280px) {
     .articleShell {
-        --sidebar-width: 536px;
+        --sidebar-width: 472px;
+        --home-panel-width: 520px;
         --card-pad-x: 1.75rem;
         --panel-gap: 1rem;
     }
@@ -51,7 +57,8 @@
 
 @media (min-width: 1680px) {
     .articleShell {
-        --sidebar-width: 600px;
+        --sidebar-width: 528px;
+        --home-panel-width: 580px;
         --card-pad-x: 2rem;
         --panel-gap: 1.25rem;
     }
@@ -63,6 +70,25 @@
         --radius-card: 2rem;
         --radius-group: 1.375rem;
         --radius-control: 0.875rem;
+    }
+}
+
+/* Detail pages (an article, a case study) carry a narrower card still, so the reading column gets the room. */
+.detailShell {
+    --sidebar-width: 376px;
+}
+
+@media (min-width: 1280px) {
+    .detailShell {
+        --sidebar-width: 416px;
+        --card-pad-x: 1.5rem;
+    }
+}
+
+@media (min-width: 1680px) {
+    .detailShell {
+        --sidebar-width: 456px;
+        --card-pad-x: 1.75rem;
     }
 }
 

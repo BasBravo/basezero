@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { projectMarks } from '@/content/project-marks';
 import styles from '@/features/articles/components/article.module.css';
-import { CardBackLinks, CardFacts, CardLinks, CardStack, SiteCard } from '@/features/portfolio/components/SiteCard';
+import { CardBackLinks, CardIdentity, CardLinks, CardStack, CardTags, SiteCard } from '@/features/portfolio/components/SiteCard';
 import type { CaseStudy, CaseStudySummary } from '../types';
 import type { CaseStudyPageCopy } from './CaseStudyPage';
 
@@ -17,21 +17,29 @@ type CaseStudySidebarProps = {
 function CaseStudyDetails({ study, others, copy }: CaseStudySidebarProps) {
     return (
         <CardStack>
-            <CardFacts
+            <CardIdentity
+                mark={projectMarks[study.slug]}
+                name={study.name}
+                subtitle={study.role}
+                status={`${study.year} · ${study.status}`}
+                open={study.url ? { href: study.url, label: copy.visit } : undefined}
+            />
+            <CardTags
                 label={copy.detailsLabel}
-                facts={[
-                    { label: copy.projectLabel, value: study.name },
-                    { label: copy.yearLabel, value: `${study.year} · ${study.status}` },
-                    { label: copy.roleLabel, value: study.role },
-                    { label: copy.typeLabel, value: study.facets.join(' · ') },
-                    { label: copy.stackLabel, value: study.stack.join(' · ') },
+                rows={[
+                    { label: copy.typeLabel, tags: study.facets },
+                    { label: copy.stackLabel, tags: study.stack },
                 ]}
             />
-            {study.url ? <CardLinks links={[{ href: study.url, title: copy.visit, external: true }]} /> : null}
             <CardLinks
                 nav
                 label={copy.otherProjects}
-                links={others.map(other => ({ href: other.href, title: other.name, meta: other.year }))}
+                links={others.map(other => ({
+                    href: other.href,
+                    title: other.name,
+                    meta: other.year,
+                    mark: projectMarks[other.slug],
+                }))}
             />
             <CardBackLinks links={[{ href: `/${study.locale}#work`, label: copy.backToWork }]} />
         </CardStack>
@@ -52,7 +60,7 @@ export function CaseStudySidebar(props: CaseStudySidebarProps) {
 
     return (
         <>
-            <SiteCard locale={study.locale} copy={copy}>
+            <SiteCard locale={study.locale} copy={copy} backHref={`/${study.locale}#work`}>
                 <CaseStudyDetails {...props} />
             </SiteCard>
 

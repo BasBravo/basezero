@@ -40,7 +40,7 @@ export function ArticlesIndexSidebar(props: Props) {
 
     return (
         <>
-            <SiteCard locale={locale} copy={copy}>
+            <SiteCard locale={locale} copy={copy} backHref={`/${locale}`}>
                 <Archive {...props} />
             </SiteCard>
 

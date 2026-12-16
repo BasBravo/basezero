@@ -2,11 +2,13 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Moon, Sun } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Moon, Sun } from 'lucide-react';
 import { getAboutPath } from '@/features/about/lib/paths';
 import { getArticlesPath } from '@/features/articles/lib/paths';
 import { CONTACT_EMAIL } from '../lib/contact';
+import { lastPage, markLeaving } from '../lib/navigation';
 import { ColumnMenuPanel, ColumnMenuToggle, type ColumnMenuItem } from './ColumnMenu';
 import portfolioStyles from './portfolio.module.css';
 import styles from './site-card.module.css';
@@ -25,6 +27,7 @@ export type SiteCardCopy = {
     menuAbout: string;
     menuContact: string;
     menuMe: string;
+    menuBack: string;
 };
 
 function toggleTheme() {
@@ -45,8 +48,73 @@ function toggleTheme() {
  * body, and the profile and contact on a small card just below it. The menu
  * morphs the card itself, as on the home.
  */
-export function SiteCard({ locale, copy, children }: { locale: string; copy: SiteCardCopy; children: ReactNode }) {
+/**
+ * Arriving from the home, the card and its footer start at the home card's
+ * width and morph to their own, narrower one.
+ */
+function useMorphFromHome(elements: Array<RefObject<HTMLElement | null>>) {
+    useLayoutEffect(() => {
+        const cameFrom = lastPage();
+        const nodes = elements.map(ref => ref.current).filter((node): node is HTMLElement => node !== null);
+        const animate =
+            cameFrom === 'home' &&
+            window.matchMedia('(min-width: 801px)').matches &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Only the first page after the home morphs; a reload of it does not.
+        if (cameFrom === 'home') markLeaving('inner');
+
+        if (animate) {
+            for (const node of nodes) {
+                node.style.transition = 'none';
+                node.style.width = 'var(--home-panel-width)';
+            }
+            // Commit the starting width, then let the card's own width transition take over.
+            void nodes[0]?.offsetWidth;
+            for (const node of nodes) {
+                node.style.transition = '';
+                node.style.width = '';
+            }
+        }
+
+        return () => markLeaving('inner');
+        // The refs are stable for the life of the card.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+}
+
+/** Back to the page the visitor came from on this site, or else up to the page's parent. */
+function useBack(fallbackHref: string) {
+    const router = useRouter();
+    const hasHistory = useRef(false);
+
+    useLayoutEffect(() => {
+        hasHistory.current = lastPage() !== null || document.referrer.startsWith(window.location.origin);
+    }, []);
+
+    return () => {
+        if (hasHistory.current) router.back();
+        else router.push(fallbackHref);
+    };
+}
+
+export function SiteCard({
+    locale,
+    copy,
+    backHref,
+    children,
+}: {
+    locale: string;
+    copy: SiteCardCopy;
+    /** Where the back button goes when the visitor did not arrive from another page of the site. */
+    backHref: string;
+    children: ReactNode;
+}) {
     const [menuOpen, setMenuOpen] = useState(false);
+    const cardRef = useRef<HTMLElement>(null);
+    const footerRef = useRef<HTMLDivElement>(null);
+    useMorphFromHome([cardRef, footerRef]);
+    const goBack = useBack(backHref);
     const localeRoot = `/${locale}`;
     const aboutPath = getAboutPath(locale === 'en' ? 'en' : 'es');
     const menuItems: ColumnMenuItem[] = [
@@ -72,18 +140,30 @@ export function SiteCard({ locale, copy, children }: { locale: string; copy: Sit
             </button>
 
             <aside
+                ref={cardRef}
                 className={styles.card}
                 aria-label={copy.detailsLabel}
                 data-menu-open={open}
                 style={{ '--menu-items': menuItems.length } as CSSProperties}
             >
                 <header className={styles.header}>
-                    <ColumnMenuToggle
-                        open={menuOpen}
-                        openLabel={copy.menuOpen}
-                        closeLabel={copy.menuClose}
-                        onToggle={() => setMenuOpen(current => !current)}
-                    />
+                    <div className={styles.leading}>
+                        <button
+                            className={`${portfolioStyles.menuToggle} ${styles.backButton}`}
+                            type="button"
+                            aria-label={copy.menuBack}
+                            tabIndex={menuOpen ? -1 : undefined}
+                            onClick={goBack}
+                        >
+                            <ArrowLeft aria-hidden="true" />
+                        </button>
+                        <ColumnMenuToggle
+                            open={menuOpen}
+                            openLabel={copy.menuOpen}
+                            closeLabel={copy.menuClose}
+                            onToggle={() => setMenuOpen(current => !current)}
+                        />
+                    </div>
                     <Link href={localeRoot} className={styles.brand} aria-label={copy.homeLabel}>
                         <Image src="/logotipo.svg" alt="" width={519} height={92} priority />
                     </Link>
@@ -101,6 +181,7 @@ export function SiteCard({ locale, copy, children }: { locale: string; copy: Sit
             </aside>
 
             <div
+                ref={footerRef}
                 className={styles.footer}
                 data-menu-open={open}
                 style={{ '--menu-items': menuItems.length } as CSSProperties}
@@ -135,7 +216,7 @@ export function CardFacts({ facts, label }: { facts: CardFact[]; label?: string 
     );
 }
 
-export type CardLink = { href: string; title: string; meta?: string; external?: boolean };
+export type CardLink = { href: string; title: string; meta?: string; external?: boolean; mark?: string };
 
 /** A titled inset grouped list of links, each row ending in a chevron or, when it leaves the site, an outward arrow. */
 export function CardLinks({ label, links, empty, nav = false }: { label?: string; links: CardLink[]; empty?: string; nav?: boolean }) {
@@ -146,8 +227,10 @@ export function CardLinks({ label, links, empty, nav = false }: { label?: string
             {links.length > 0 ? (
                 <ul className={styles.group}>
                     {links.map(link => {
+                        const linkClass = link.mark ? `${styles.link} ${styles.linkWithMark}` : styles.link;
                         const content = (
                             <>
+                                {link.mark ? <Image className={styles.linkMark} src={link.mark} alt="" width={72} height={72} /> : null}
                                 <span className={styles.linkTitle}>{link.title}</span>
                                 {link.meta ? <span className={styles.linkMeta}>{link.meta}</span> : null}
                                 {link.external
@@ -158,9 +241,9 @@ export function CardLinks({ label, links, empty, nav = false }: { label?: string
                         return (
                             <li key={link.href}>
                                 {link.external ? (
-                                    <a className={styles.link} href={link.href} target="_blank" rel="noreferrer me">{content}</a>
+                                    <a className={linkClass} href={link.href} target="_blank" rel="noreferrer me">{content}</a>
                                 ) : (
-                                    <Link className={styles.link} href={link.href}>{content}</Link>
+                                    <Link className={linkClass} href={link.href}>{content}</Link>
                                 )}
                             </li>
                         );
@@ -188,4 +271,56 @@ export function CardBackLinks({ links }: { links: Array<{ href: string; label: s
 /** Vertical rhythm for the card's sections. */
 export function CardStack({ children }: { children: ReactNode }) {
     return <div className={styles.stack}>{children}</div>;
+}
+
+/** A project at a glance: its mark, name and role, its state and the way to open it. */
+export function CardIdentity({
+    mark,
+    name,
+    subtitle,
+    status,
+    open,
+}: {
+    mark?: string;
+    name: string;
+    subtitle: string;
+    status?: string;
+    open?: { href: string; label: string };
+}) {
+    return (
+        <section>
+            <div className={styles.identity}>
+                {mark ? <Image className={styles.identityMark} src={mark} alt="" width={128} height={128} /> : null}
+                <div>
+                    <p className={styles.identityName}>{name}</p>
+                    <p className={styles.identityRole}>{subtitle}</p>
+                    {status ? <span className={styles.pill}>{status}</span> : null}
+                </div>
+            </div>
+            {open ? (
+                <div className={styles.identityActions}>
+                    <a className={`${portfolioStyles.aboutMeLink} ${styles.open}`} href={open.href} target="_blank" rel="noreferrer">
+                        <span>{open.label}</span>
+                        <ArrowUpRight aria-hidden="true" />
+                    </a>
+                </div>
+            ) : null}
+        </section>
+    );
+}
+
+/** Labelled rows of tags inside one tinted block. */
+export function CardTags({ rows, label }: { rows: Array<{ label: string; tags: string[] }>; label?: string }) {
+    return (
+        <dl className={styles.tagRows} aria-label={label}>
+            {rows.map(row => (
+                <div className={styles.tagRow} key={row.label}>
+                    <dt>{row.label}</dt>
+                    <dd>
+                        {row.tags.map(tag => <span className={styles.tag} key={tag}>{tag}</span>)}
+                    </dd>
+                </div>
+            ))}
+        </dl>
+    );
 }

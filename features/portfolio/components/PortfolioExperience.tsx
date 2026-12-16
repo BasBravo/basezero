@@ -8,6 +8,7 @@ import type { ArticleSummary } from '@/features/articles/types';
 import type { PortfolioProject } from '@/content/portfolio-projects';
 import { AsciiField } from './AsciiField';
 import { CONTACT_EMAIL } from '../lib/contact';
+import { markLeaving } from '../lib/navigation';
 import { ColumnMenuPanel, ColumnMenuToggle, type ColumnMenuItem } from './ColumnMenu';
 import { FadeInTitle } from './FadeInTitle';
 import { GrowthNarrative } from './GrowthNarrative';
@@ -128,6 +129,16 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
     const panelRef = useRef<HTMLDivElement>(null);
     const workRef = useRef<HTMLElement>(null);
     useClipToPanel(panelRef, workRef);
+
+    // An inner page morphs its card from this one's width when the visitor arrives from here.
+    useEffect(() => {
+        const leave = () => markLeaving('home');
+        window.addEventListener('pagehide', leave);
+        return () => {
+            window.removeEventListener('pagehide', leave);
+            leave();
+        };
+    }, []);
 
     const menuItems: ColumnMenuItem[] = [
         { href: '#top', label: copy.menuHome },

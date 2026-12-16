@@ -44,6 +44,7 @@ export type ArticlePageCopy = {
     menuContact: string;
     menuMe: string;
     contactAction: string;
+    menuBack: string;
 };
 
 export function ArticlePage({
@@ -60,7 +61,7 @@ export function ArticlePage({
     const formattedDate = formatArticleDate(article.date);
 
     return (
-        <div className={styles.articleShell}>
+        <div className={`${styles.articleShell} ${styles.detailShell}`}>
             <a href="#article-content" className={styles.skipLink}>{copy.skip}</a>
 
             <div className={styles.articleScroll}>

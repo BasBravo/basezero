@@ -49,9 +49,6 @@ export async function CaseStudyRoute({ locale, slug }: { locale: CaseStudyLocale
                     themeToggle: articleT('themeToggle'),
                     scrollbar: portfolioT('scrollbar'),
                     detailsLabel: t('detailsLabel'),
-                    projectLabel: t('projectLabel'),
-                    yearLabel: t('yearLabel'),
-                    roleLabel: t('roleLabel'),
                     typeLabel: t('typeLabel'),
                     stackLabel: t('stackLabel'),
                     visit: t('visit', { name: study.name }),
@@ -68,6 +65,7 @@ export async function CaseStudyRoute({ locale, slug }: { locale: CaseStudyLocale
                     menuContact: portfolioT('menu.contact'),
                     menuMe: portfolioT('menu.me'),
                     contactAction: portfolioT('contactAction'),
+                    menuBack: portfolioT('menu.back'),
                 }}
             />
         </>

@@ -31,9 +31,59 @@
     z-index: 2;
     display: grid;
     flex: 0 0 auto;
-    grid-template-columns: var(--toolbar-button) 1fr var(--toolbar-button);
+    --toolbar-gap: 0.375rem;
+    grid-template-columns:
+        calc(var(--toolbar-button) * 2 + var(--toolbar-gap))
+        1fr
+        calc(var(--toolbar-button) * 2 + var(--toolbar-gap));
     align-items: center;
     padding: calc(var(--sidebar-header-inset) - 0.25rem) 0.75rem 0;
+}
+
+/* The way back and, just to its right, the menu button. */
+.leading {
+    display: flex;
+    grid-column: 1;
+    align-items: center;
+}
+
+/*
+ * The way back grows in from nothing when the page opens, pushing the menu
+ * button over, and folds away the same way while the menu is open.
+ */
+.backButton.backButton {
+    flex: none;
+    overflow: hidden;
+    min-width: 0;
+    width: var(--toolbar-button);
+    height: var(--toolbar-button);
+    margin-right: var(--toolbar-gap);
+    animation: back-in 620ms cubic-bezier(0.2, 0.9, 0.1, 1) 140ms backwards;
+    transition:
+        width var(--morph),
+        margin-right var(--morph),
+        opacity 200ms ease,
+        background-color 160ms ease,
+        transform 360ms cubic-bezier(0.2, 0.9, 0.1, 1);
+}
+
+.backButton svg { flex: none; }
+
+.card[data-menu-open='true'] .backButton {
+    width: 0;
+    margin-right: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.5);
+}
+
+@keyframes back-in {
+    from {
+        width: 0;
+        margin-right: 0;
+        opacity: 0;
+        transform: scale(0.5) rotate(-30deg);
+    }
 }
 
 .brand {
@@ -270,6 +320,141 @@ button.themeToggle {
     }
 }
 
+/*
+ * A project's sheet, in the manner of an App Store page: the app's mark
+ * beside its name and role, its state as a small capsule, the way to open it,
+ * and what it is and is made with as rows of tags.
+ */
+.identity {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1rem;
+}
+
+.identityMark {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 22%;
+    corner-shape: var(--corner-shape, round);
+    box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.identityName {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+}
+
+.identityRole {
+    margin: 0.2rem 0 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.35;
+}
+
+.identityActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.pill {
+    display: inline-flex;
+    margin-top: 0.5rem;
+    align-items: center;
+    gap: 0.4rem;
+    height: 1.75rem;
+    padding: 0 0.7rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 520;
+    white-space: nowrap;
+}
+
+.pill::before {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: currentColor;
+    content: '';
+    opacity: 0.7;
+}
+
+.open.open {
+    margin: 0;
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.tagRows {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: var(--radius-group);
+    corner-shape: var(--corner-shape, round);
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.tagRow { margin: 0; }
+
+.tagRow dt {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 560;
+}
+
+.tagRow dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0;
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    height: 1.75rem;
+    padding: 0 0.65rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+}
+
+.linkWithMark { grid-template-columns: auto minmax(0, 1fr) auto; }
+.linkWithMark .linkTitle,
+.linkWithMark .linkMeta { grid-column: 2; }
+.linkWithMark .linkIcon { grid-column: 3; }
+.linkWithMark .linkTitle { align-self: end; }
+.linkWithMark .linkMeta { align-self: start; }
+
+.linkMark {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 22%;
+    corner-shape: var(--corner-shape, round);
+    box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+/* With a mark the hairline starts at the text, past the mark. */
+.group > li:has(.linkWithMark) + li:has(.linkWithMark) {
+    background-position: 4.1rem 0;
+    background-size: calc(100% - 4.1rem) 1px;
+}
+
 /* On desktop the card and its footer take the page's opposite theme, as on the home. */
 @media (min-width: 801px) {
     :global(html:not([data-theme='dark'])) :is(.card, .footer) {
@@ -373,5 +558,8 @@ button.themeToggle {
 @media (prefers-reduced-motion: reduce) {
     .card,
     .footer,
-    .body { transition: none; }
+    .body,
+    .backButton.backButton { transition: none; }
+
+    .backButton.backButton { animation: none; }
 }

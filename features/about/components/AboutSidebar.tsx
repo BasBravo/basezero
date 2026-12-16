@@ -39,7 +39,7 @@ export function AboutSidebar(props: AboutSidebarProps) {
 
     return (
         <>
-            <SiteCard locale={locale} copy={copy}>
+            <SiteCard locale={locale} copy={copy} backHref={`/${locale}`}>
                 <AboutDetails {...props} />
             </SiteCard>
 

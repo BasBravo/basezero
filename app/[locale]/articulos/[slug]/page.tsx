@@ -98,6 +98,7 @@ export default async function ArticleRoute({ params }: ArticlePageProps) {
                     menuContact: portfolioT('menu.contact'),
                     menuMe: portfolioT('menu.me'),
                     contactAction: portfolioT('contactAction'),
+                    menuBack: portfolioT('menu.back'),
                 }}
             />
         </>

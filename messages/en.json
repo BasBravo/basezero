@@ -188,7 +188,8 @@
       "about": "Studio",
       "articles": "Articles",
       "contact": "Contact",
-      "me": "About me"
+      "me": "About me",
+      "back": "Back"
     },
     "scrollbar": "Page position",
     "about": {
@@ -487,9 +488,6 @@
     "skip": "Skip to the case study",
     "backToWork": "Back to projects",
     "detailsLabel": "Project details",
-    "projectLabel": "Project",
-    "yearLabel": "Year and status",
-    "roleLabel": "Role",
     "typeLabel": "Type",
     "stackLabel": "Stack",
     "visit": "Visit {name}",

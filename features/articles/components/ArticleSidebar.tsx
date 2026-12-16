@@ -66,7 +66,7 @@ export function ArticleSidebar(props: ArticleSidebarProps) {
 
     return (
         <>
-            <SiteCard locale={article.locale} copy={copy}>
+            <SiteCard locale={article.locale} copy={copy} backHref={getArticlesPath(article.locale)}>
                 <ArticleDetails {...props} />
             </SiteCard>
 

@@ -31,6 +31,7 @@ export type ArticlesIndexCopy = {
     menuMe: string;
     studio: string;
     contactAction: string;
+    menuBack: string;
 };
 
 type Props = {

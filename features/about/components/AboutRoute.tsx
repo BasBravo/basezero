@@ -53,6 +53,7 @@ export async function AboutRoute({ locale }: { locale: AboutLocale }) {
         menuAbout: portfolioT('menu.about'),
         menuContact: portfolioT('menu.contact'),
         menuMe: portfolioT('menu.me'),
+        menuBack: portfolioT('menu.back'),
     };
 
     const caseStudies = new Set(getCaseStudySlugs(locale));
