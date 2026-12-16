@@ -455,6 +455,44 @@ button.themeToggle {
     background-size: calc(100% - 4.1rem) 1px;
 }
 
+/* A person's card, centred like a contact: round avatar, name and role. */
+.profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 0.5rem;
+    text-align: center;
+}
+
+.avatar {
+    position: relative;
+    display: block;
+    width: 6rem;
+    height: 6rem;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+/* A hairline ring keeps the photo's edge crisp on both themes. */
+.avatar::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+    content: '';
+    pointer-events: none;
+}
+
+.avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 25%;
+}
+
 /* On desktop the card and its footer take the page's opposite theme, as on the home. */
 @media (min-width: 801px) {
     :global(html:not([data-theme='dark'])) :is(.card, .footer) {

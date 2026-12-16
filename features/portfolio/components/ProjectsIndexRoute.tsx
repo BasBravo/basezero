@@ -31,7 +31,7 @@ export async function ProjectsIndexRoute({ locale }: { locale: string }) {
         skip: index('skip'),
         homeLabel: t('homeLabel'), backToStudio: t('backToStudio'), themeToggle: t('themeToggle'),
         scrollbar: p('scrollbar'), detailsLabel: title, archiveLabel: title, title,
-        lead: p('work.body'), listLabel: p('work.viewAll'), read: p('openProject'), rss: t('rss'),
+        lead: p('work.body'), listLabel: p('navWork'), read: p('openProject'), rss: t('rss'),
         menuOpen: p('menu.open'), menuClose: p('menu.close'), menuLabel: p('menu.label'),
         menuHome: p('menu.home'), menuWork: p('menu.work'), menuArticles: p('menu.articles'),
         menuAbout: p('menu.about'), menuContact: p('menu.contact'), menuMe: p('menu.me'), studio: p('menu.home'),

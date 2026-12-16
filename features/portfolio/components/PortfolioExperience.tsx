@@ -6,6 +6,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowRight, ArrowUpRight, ChevronRight, Moon, Sun } from 'lucide-react';
 import type { ArticleSummary } from '@/features/articles/types';
 import type { PortfolioProject } from '@/content/portfolio-projects';
+import { projectMarks } from '@/content/project-marks';
+import { AppGrid } from './AppGrid';
 import { AsciiField } from './AsciiField';
 import { CONTACT_EMAIL } from '../lib/contact';
 import { markLeaving } from '../lib/navigation';
@@ -21,8 +23,6 @@ export type PortfolioCopy = {
     navWork: string;
     workTitle: string;
     workBody: string;
-    projectsViewAll: string;
-    projectsHref: string;
     introTitle: string;
     introBody: string;
     introViewWork: string;
@@ -254,29 +254,16 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
                         <FadeInTitle className={styles.projectsTitle}>{copy.workTitle}</FadeInTitle>
                         <p className={styles.projectsBody}>{copy.workBody}</p>
                     </header>
-                    <ul id="projects" className={styles.projectList} aria-label={copy.navWork}>
-                        {projects.map((project) => (
-                            <li key={project.id}>
-                                <Link
-                                    className={styles.project}
-                                    href={project.caseStudyHref ?? project.url}
-                                    aria-label={`${copy.openProject}: ${project.name}`}
-                                >
-                                    <span className={styles.projectName}>{project.name}</span>
-                                    <span className={styles.projectDescription}>{project.description}</span>
-                                    <span className={styles.projectMeta}>
-                                        {project.facets.join(' · ')}
-                                        <span className={styles.projectYear}>{project.year}</span>
-                                    </span>
-                                    <ChevronRight className={styles.articleArrow} aria-hidden="true" />
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                    <Link className={styles.aboutMeLink} href={copy.projectsHref}>
-                        {copy.projectsViewAll}
-                        <ArrowRight aria-hidden="true" />
-                    </Link>
+                    <AppGrid
+                        id="projects"
+                        label={copy.navWork}
+                        items={projects.map(project => ({
+                            href: project.caseStudyHref ?? project.url,
+                            name: project.name,
+                            mark: projectMarks[project.id],
+                            label: `${copy.openProject}: ${project.name}`,
+                        }))}
+                    />
 
                     {articles.length > 0 ? (
                         <section id="articles" className={styles.articlesSection}>

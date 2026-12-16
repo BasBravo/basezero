@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import articleStyles from '@/features/articles/components/article.module.css';
-import { CardBackLinks, CardFacts, CardLinks, CardStack, SiteCard } from '@/features/portfolio/components/SiteCard';
+import { CardBackLinks, CardLinks, CardProfile, CardStack, SiteCard } from '@/features/portfolio/components/SiteCard';
 import type { AboutPageCopy, AboutSocialLink } from './AboutPage';
 import styles from './about.module.css';
 
@@ -13,10 +13,17 @@ type AboutSidebarProps = {
 };
 
 /** The role, the social links and the way back: the card on desktop, the end of the page on mobile. */
-function AboutDetails({ locale, copy, socialLinks }: AboutSidebarProps) {
+function AboutDetails({ locale, copy, socialLinks, withPortrait = false }: AboutSidebarProps & { withPortrait?: boolean }) {
     return (
         <CardStack>
-            <CardFacts label={copy.detailsLabel} facts={[{ value: copy.role }]} />
+            {withPortrait ? (
+                <CardProfile
+                    src="/about/bas-bravo.jpg"
+                    alt={copy.portraitAlt}
+                    name={copy.title}
+                    role={copy.role}
+                />
+            ) : null}
             <CardLinks
                 links={socialLinks.map(link => ({ href: link.href, title: link.label, meta: link.handle, external: true }))}
             />
@@ -40,7 +47,7 @@ export function AboutSidebar(props: AboutSidebarProps) {
     return (
         <>
             <SiteCard locale={locale} copy={copy} backHref={`/${locale}`}>
-                <AboutDetails {...props} />
+                <AboutDetails {...props} withPortrait />
             </SiteCard>
 
             <div className={articleStyles.mobileArticleIntro}>

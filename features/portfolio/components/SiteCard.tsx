@@ -324,3 +324,16 @@ export function CardTags({ rows, label }: { rows: Array<{ label: string; tags: s
         </dl>
     );
 }
+
+/** A person at a glance, like a contact card: a round avatar with the name and role. */
+export function CardProfile({ src, alt, name, role }: { src: string; alt: string; name: string; role: string }) {
+    return (
+        <section className={styles.profile}>
+            <span className={styles.avatar}>
+                <Image src={src} alt={alt} width={192} height={192} priority sizes="6rem" />
+            </span>
+            <p className={styles.identityName}>{name}</p>
+            <p className={styles.identityRole}>{role}</p>
+        </section>
+    );
+}

@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { Icon } from '@/components/ui/icon';
 import articleStyles from '@/features/articles/components/article.module.css';
 import { ArticleTitleBreadcrumb } from '@/features/articles/components/ArticleTitleBreadcrumb';
@@ -100,20 +99,9 @@ export function AboutPage({
 
             <main id="about-content" className={articleStyles.articleMain}>
                 <article>
-                    <header className={`${articleStyles.articleHero} ${styles.hero}`}>
-                        <div className={styles.heroText}>
-                            <h1 id="about-title">{copy.title}</h1>
-                            <p className={articleStyles.articleDescription}>{copy.lead}</p>
-                        </div>
-                        <div className={styles.heroPortrait}>
-                            <Image
-                                src="/about/bas-bravo.jpg"
-                                alt={copy.portraitAlt}
-                                fill
-                                priority
-                                sizes="(max-width: 800px) 0px, 21rem"
-                            />
-                        </div>
+                    <header className={articleStyles.articleHero}>
+                        <h1 id="about-title">{copy.title}</h1>
+                        <p className={articleStyles.articleDescription}>{copy.lead}</p>
                     </header>
 
                     <div className={articleStyles.articleBody}>

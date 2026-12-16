@@ -3,7 +3,9 @@
 import Image from 'next/image';
 import { projectMarks } from '@/content/project-marks';
 import styles from '@/features/articles/components/article.module.css';
-import { CardBackLinks, CardIdentity, CardLinks, CardStack, CardTags, SiteCard } from '@/features/portfolio/components/SiteCard';
+import { AppGrid } from '@/features/portfolio/components/AppGrid';
+import { CardBackLinks, CardIdentity, CardStack, CardTags, SiteCard } from '@/features/portfolio/components/SiteCard';
+import cardStyles from '@/features/portfolio/components/site-card.module.css';
 import type { CaseStudy, CaseStudySummary } from '../types';
 import type { CaseStudyPageCopy } from './CaseStudyPage';
 
@@ -31,16 +33,16 @@ function CaseStudyDetails({ study, others, copy }: CaseStudySidebarProps) {
                     { label: copy.stackLabel, tags: study.stack },
                 ]}
             />
-            <CardLinks
-                nav
-                label={copy.otherProjects}
-                links={others.map(other => ({
-                    href: other.href,
-                    title: other.name,
-                    meta: other.year,
-                    mark: projectMarks[other.slug],
-                }))}
-            />
+            <nav className={cardStyles.section} aria-label={copy.otherProjects}>
+                <p className={cardStyles.sectionLabel}>{copy.otherProjects}</p>
+                <AppGrid
+                    items={others.map(other => ({
+                        href: other.href,
+                        name: other.name,
+                        mark: projectMarks[other.slug],
+                    }))}
+                />
+            </nav>
             <CardBackLinks links={[{ href: `/${study.locale}#work`, label: copy.backToWork }]} />
         </CardStack>
     );
