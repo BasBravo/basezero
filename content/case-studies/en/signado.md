@@ -41,7 +41,7 @@ Each journey opens from a QR code or a link, in the browser. Options are always 
 
 ## What I built
 
-Signado is a vertical built on [Weform](/en/projects/weform), the interactive video platform I also built. Instead of starting from scratch, it reuses its engine for journeys, playback and results, and adds what sign language needs:
+Signado is a vertical built on Weform, the interactive video platform I also built. Instead of starting from scratch, it reuses its engine for journeys, playback and results, and adds what sign language needs:
 
 - Journeys in **Spanish (LSE) and Catalan (LSC) sign language**, recorded by real signers, not avatars.
 - A public website in five languages for organisations.

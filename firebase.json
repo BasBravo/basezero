@@ -9,6 +9,16 @@
                     "source": "/",
                     "destination": "/es",
                     "type": 301
+                },
+                {
+                    "source": "/es/proyectos/weform",
+                    "destination": "/es/proyectos",
+                    "type": 301
+                },
+                {
+                    "source": "/en/projects/weform",
+                    "destination": "/en/projects",
+                    "type": 301
                 }
             ],
             "headers": [

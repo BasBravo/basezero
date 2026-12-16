@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { Icon } from '@/components/ui/icon';
+import { Menu, X } from 'lucide-react';
 import styles from './portfolio.module.css';
 
 export type ColumnMenuItem = {
@@ -33,7 +33,7 @@ export function ColumnMenuToggle({ open, openLabel, closeLabel, onToggle }: Colu
             aria-label={open ? closeLabel : openLabel}
             onClick={onToggle}
         >
-            <Icon name={open ? 'close' : 'menu'} />
+            {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </button>
     );
 }

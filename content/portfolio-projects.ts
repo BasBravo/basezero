@@ -37,18 +37,6 @@ const projectsByLocale: Record<'es' | 'en', PortfolioProject[]> = {
             ],
         },
         {
-            id: 'weform',
-            name: 'Weform',
-            description: 'Una plataforma completa para crear experiencias de vídeo interactivas.',
-            facets: ['Plataforma SaaS', 'IA'],
-            year: '2026',
-            url: 'https://weform.app/',
-            story: [
-                'Weform es una plataforma completa para crear experiencias de vídeo interactivas. Nació para que construir recorridos no lineales no exigiera encadenar herramientas ni sostener un proceso técnico difícil de mantener.',
-                'Desde un único entorno se puede diseñar la estructura, configurar cada recorrido y publicar la experiencia. La IA se integra como parte del flujo de creación para hacer el proceso más ágil sin restarle control a quien crea.',
-            ],
-        },
-        {
             id: 'mappic',
             name: 'Mappic',
             description: 'Mapas generativos convertidos en piezas gráficas personales.',
@@ -108,18 +96,6 @@ const projectsByLocale: Record<'es' | 'en', PortfolioProject[]> = {
             story: [
                 'Signado turns a written process into an interactive journey in sign language. Each step is a video signed by a real person: it explains, asks, and the answer decides the next step until the process is done.',
                 'It opens from a QR code or a link, with nothing to install and no sign-up, and it is built on the Weform engine. Deaf signers take part in every product decision.',
-            ],
-        },
-        {
-            id: 'weform',
-            name: 'Weform',
-            description: 'A complete platform for building interactive video experiences.',
-            facets: ['SaaS platform', 'AI'],
-            year: '2026',
-            url: 'https://weform.app/',
-            story: [
-                'Weform is a complete platform for building interactive video experiences. It was created so constructing non-linear paths would no longer mean stitching together separate tools or maintaining a fragile technical process.',
-                'One environment holds the structure, every path and the publishing flow. AI is woven into the creative process to make it faster while keeping the creator firmly in control.',
             ],
         },
         {

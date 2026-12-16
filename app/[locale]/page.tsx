@@ -71,8 +71,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         articlesHref: getArticlesPath(locale),
         farewellTitle: t('farewell.title'),
         farewellBody: t('farewell.body'),
-        copyEmail: t('farewell.copyEmail'),
-        emailCopied: t('farewell.emailCopied'),
         processLabel: t('processLabel'),
         processSteps: [
             { number: '01', title: t('processSteps.understand.title'), body: t('processSteps.understand.body') },

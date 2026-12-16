@@ -207,9 +207,7 @@
     },
     "farewell": {
       "title": "Let’s talk about what you want to build.",
-      "body": "Tell me what you want to achieve, where the project stands and whether you have a target date. I’ll reply personally so we can decide if we are a good fit.",
-      "copyEmail": "Copy email",
-      "emailCopied": "Email copied"
+      "body": "Tell me what you want to achieve, where the project stands and whether you have a target date. I’ll reply personally so we can decide if we are a good fit."
     },
     "processLabel": "AI-first product process",
     "processSteps": {

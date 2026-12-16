@@ -41,7 +41,7 @@ Cada recorrido se abre desde un QR o un enlace, en el navegador. Las opciones si
 
 ## Qué construí
 
-Signado es una vertical sobre [Weform](/es/proyectos/weform), la plataforma de vídeo interactivo que también he construido. En lugar de empezar de cero, reutiliza su motor de recorridos, reproducción y resultados, y añade lo que hace falta para la lengua de signos:
+Signado es una vertical sobre Weform, la plataforma de vídeo interactivo que también he construido. En lugar de empezar de cero, reutiliza su motor de recorridos, reproducción y resultados, y añade lo que hace falta para la lengua de signos:
 
 - Recorridos en **LSE y LSC**, con contenido grabado por personas signantes reales, no avatares.
 - Una web pública en cinco idiomas (español, euskera, catalán, gallego y valenciano) para las organizaciones.

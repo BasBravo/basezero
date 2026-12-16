@@ -2,12 +2,12 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { Icon } from '@/components/ui/icon';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { ArrowRight, ArrowUpRight, ChevronRight, Moon, Sun } from 'lucide-react';
 import type { ArticleSummary } from '@/features/articles/types';
 import type { PortfolioProject } from '@/content/portfolio-projects';
 import { AsciiField } from './AsciiField';
-import { ColumnMenuPanel, ColumnMenuToggle } from './ColumnMenu';
+import { ColumnMenuPanel, ColumnMenuToggle, type ColumnMenuItem } from './ColumnMenu';
 import { FadeInTitle } from './FadeInTitle';
 import { GrowthNarrative } from './GrowthNarrative';
 import { PortfolioScrollbar } from './PortfolioScrollbar';
@@ -48,8 +48,6 @@ export type PortfolioCopy = {
     articlesHref: string;
     farewellTitle: string;
     farewellBody: string;
-    copyEmail: string;
-    emailCopied: string;
     processLabel: string;
     processSteps: Array<{
         number: string;
@@ -123,10 +121,18 @@ function useClipToPanel(panelRef: React.RefObject<HTMLElement | null>, contentRe
 
 export function PortfolioExperience({ copy, projects, articles }: PortfolioExperienceProps) {
     const [menuOpen, setMenuOpen] = useState(false);
-    const [emailCopied, setEmailCopied] = useState(false);
     const panelRef = useRef<HTMLDivElement>(null);
     const workRef = useRef<HTMLElement>(null);
     useClipToPanel(panelRef, workRef);
+
+    const menuItems: ColumnMenuItem[] = [
+        { href: '#top', label: copy.menuHome },
+        { href: '#work', label: copy.menuWork },
+        ...(articles.length > 0 ? [{ href: '#articles', label: copy.menuArticles }] : []),
+        { href: '#about', label: copy.menuAbout },
+        { href: copy.aboutMeHref, label: copy.menuMe },
+        { href: '#contact', label: copy.menuContact },
+    ];
 
     function toggleTheme() {
         const currentTheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
@@ -140,18 +146,15 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
         }
     }
 
-    async function copyEmailAddress() {
-        await navigator.clipboard.writeText(CONTACT_EMAIL);
-        setEmailCopied(true);
-        window.setTimeout(() => setEmailCopied(false), 1800);
-    }
 
-    function openMailComposer() {
-        window.location.href = `mailto:${CONTACT_EMAIL}`;
-    }
 
     return (
-        <div id="top" className={styles.siteShell} data-menu-open={menuOpen ? 'true' : undefined}>
+        <div
+            id="top"
+            className={styles.siteShell}
+            data-menu-open={menuOpen ? 'true' : undefined}
+            style={{ '--menu-items': menuItems.length } as CSSProperties}
+        >
             <a href="#content" className={styles.skipLink}>
                 {copy.locale === 'es' ? 'Saltar al contenido' : 'Skip to content'}
             </a>
@@ -164,8 +167,8 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
                 onClick={toggleTheme}
                 aria-label={copy.themeToggle}
             >
-                <Icon name="light_mode" className={styles.themeIconLight} />
-                <Icon name="dark_mode" className={styles.themeIconDark} />
+                <Sun className={styles.themeIconLight} aria-hidden="true" />
+                <Moon className={styles.themeIconDark} aria-hidden="true" />
             </button>
 
             <aside className={styles.sidebar} aria-label="Basezero">
@@ -201,14 +204,7 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
                     <ColumnMenuPanel
                         open={menuOpen}
                         label={copy.menuLabel}
-                        items={[
-                            { href: '#top', label: copy.menuHome },
-                            { href: '#work', label: copy.menuWork },
-                            ...(articles.length > 0 ? [{ href: '#articles', label: copy.menuArticles }] : []),
-                            { href: '#about', label: copy.menuAbout },
-                            { href: copy.aboutMeHref, label: copy.menuMe },
-                            { href: '#contact', label: copy.menuContact },
-                        ]}
+                        items={menuItems}
                         onNavigate={() => setMenuOpen(false)}
                     />
                 </div>
@@ -218,7 +214,7 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
                     </Link>
                     <a className={styles.contactAction} href={`mailto:${CONTACT_EMAIL}`}>
                         <span>{copy.contactAction}</span>
-                        <Icon name="arrow_outward" />
+                        <ArrowUpRight aria-hidden="true" />
                     </a>
                 </div>
             </aside>
@@ -257,14 +253,14 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
                                         {project.facets.join(' · ')}
                                         <span className={styles.projectYear}>{project.year}</span>
                                     </span>
-                                    <Icon name="arrow_outward" className={styles.articleArrow} />
+                                    <ChevronRight className={styles.articleArrow} aria-hidden="true" />
                                 </Link>
                             </li>
                         ))}
                     </ul>
                     <Link className={styles.aboutMeLink} href={copy.projectsHref}>
                         {copy.projectsViewAll}
-                        <Icon name="arrow_forward" />
+                        <ArrowRight aria-hidden="true" />
                     </Link>
 
                     {articles.length > 0 ? (
@@ -285,14 +281,14 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
                                             <span className={styles.projectMeta}>
                                                 {article.category} · {formatArticleDate(article.date, copy.locale)}
                                             </span>
-                                            <Icon name="arrow_outward" className={styles.articleArrow} />
+                                            <ChevronRight className={styles.articleArrow} aria-hidden="true" />
                                         </Link>
                                     </li>
                                 ))}
                             </ul>
                             <Link className={styles.aboutMeLink} href={copy.articlesHref}>
                                 {copy.articlesViewAll}
-                                <Icon name="arrow_forward" />
+                                <ArrowRight aria-hidden="true" />
                             </Link>
                         </section>
                     ) : null}
@@ -303,32 +299,12 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
                     />
                     <Link className={styles.aboutMeLink} href={copy.aboutMeHref}>
                         <span>{copy.aboutMeLink}</span>
-                        <Icon name="arrow_outward" />
+                        <ArrowUpRight aria-hidden="true" />
                     </Link>
 
                     <section id="contact" className={styles.farewellSection}>
                         <FadeInTitle className={styles.farewellTitle}>{copy.farewellTitle}</FadeInTitle>
                         <p className={styles.farewellBody}>{copy.farewellBody}</p>
-                        <div className={styles.farewellActions} role="group">
-                            <button
-                                className={`${styles.farewellAction} ${styles.farewellContact}`}
-                                type="button"
-                                onClick={openMailComposer}
-                            >
-                                {copy.contactAction}
-                            </button>
-                            <button
-                                className={`${styles.farewellAction} ${styles.farewellCopy}`}
-                                type="button"
-                                aria-label={emailCopied ? copy.emailCopied : copy.copyEmail}
-                                aria-live="polite"
-                                onClick={() => void copyEmailAddress()}
-                            >
-                                {emailCopied
-                                    ? <Icon name="check" />
-                                    : <Icon name="content_copy" />}
-                            </button>
-                        </div>
                     </section>
                 </section>
             </main>

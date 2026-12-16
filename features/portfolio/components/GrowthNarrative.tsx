@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowDown } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import styles from './portfolio.module.css';
 
@@ -213,7 +214,7 @@ export function GrowthNarrative({
                 tabIndex={-1}
             >
                 <span>{introViewWork}</span>
-                <span aria-hidden="true">↓</span>
+                <ArrowDown aria-hidden="true" />
             </a>
 
             <div className={styles.visuallyHidden}>

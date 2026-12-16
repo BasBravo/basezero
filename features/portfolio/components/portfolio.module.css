@@ -1,15 +1,42 @@
 .siteShell {
-    --sidebar-width: max(340px, 30vw);
-    --sidebar-pad-x: clamp(1.5rem, 3vw, 3.5rem);
+    /*
+     * The card keeps fixed widths: it steps between three sizes at set window
+     * widths instead of stretching with the viewport, and so does its type.
+     */
+    --sidebar-width: 452px;
+    --sidebar-pad-x: 2rem;
+    --sidebar-pad-top: 2rem;
+    --sidebar-pad-bottom: 1.75rem;
+    --card-title-size: 2.35rem;
+    --card-hero-size: 3rem;
+    --card-body-size: 1rem;
     --sidebar-header-inset: 0.9rem;
     /* Floating panel that carries the text column over the background scene. */
-    --panel-gap: clamp(0.75rem, 1.1vw, 1.25rem);
-    --panel-radius: 1.25rem;
+    --panel-gap: 0.75rem;
+    /*
+     * Apple's continuous ("squircle") corners: where the browser supports
+     * corner-shape the radius grows and the curve eases into the straight edge.
+     */
+    --radius-card: 1.25rem;
+    --radius-group: 0.875rem;
+    --radius-control: 0.625rem;
+    /* Desktop footer: a second small card just below the main one. */
+    --footer-card-height: 3.5rem;
+    --footer-card-gap: 0.375rem;
+    /*
+     * The menu is the main card itself, shrunk to fit its options. The morph
+     * starts at full speed and settles softly, like Apple's springs.
+     */
+    --menu-row: 3.25rem;
+    --menu-card-width: 22rem;
+    --menu-card-height: calc(var(--toolbar-band) + var(--menu-items, 6) * var(--menu-row) + 1rem);
+    --morph: 560ms cubic-bezier(0.2, 0.9, 0.1, 1);
     --panel-opacity: 90%;
     --panel-left: var(--panel-gap);
     --panel-width: calc(var(--sidebar-width) - var(--panel-gap));
     --panel-bg: color-mix(in srgb, var(--paper) var(--panel-opacity), transparent);
     /* Scrolling text is cut cleanly below the header and above the footer of the panel. */
+    --toolbar-band: 4.75rem;
     --panel-content-top: 4.75rem;
     --panel-content-bottom: 5rem;
     --paper: #f2eee6;
@@ -24,6 +51,32 @@
     background: var(--paper);
     color: var(--ink);
     transition: background-color 220ms ease, color 220ms ease;
+}
+
+@media (min-width: 1280px) {
+    .siteShell {
+        --sidebar-width: 536px;
+        --sidebar-pad-x: 2.5rem;
+        --sidebar-pad-top: 2.5rem;
+        --sidebar-pad-bottom: 2rem;
+        --card-title-size: 2.6rem;
+        --card-hero-size: 3.35rem;
+        --card-body-size: 1.0625rem;
+        --panel-gap: 1rem;
+    }
+}
+
+@media (min-width: 1680px) {
+    .siteShell {
+        --sidebar-width: 600px;
+        --sidebar-pad-x: 2.75rem;
+        --sidebar-pad-top: 2.75rem;
+        --sidebar-pad-bottom: 2.25rem;
+        --card-title-size: 2.85rem;
+        --card-hero-size: 3.7rem;
+        --card-body-size: 1.125rem;
+        --panel-gap: 1.25rem;
+    }
 }
 
 :global(html[data-theme='dark']) .siteShell {
@@ -72,7 +125,8 @@
     border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
     /* The empty panel carries the header and footer bands as padding, so script can read them in pixels. */
     padding: var(--panel-content-top) 0 var(--panel-content-bottom);
-    border-radius: var(--panel-radius);
+    border-radius: var(--radius-card);
+    corner-shape: var(--corner-shape, round);
     background: var(--panel-bg);
     pointer-events: none;
     transition: background-color 220ms ease, border-color 220ms ease;
@@ -127,7 +181,7 @@
     margin: 0;
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: clamp(2.15rem, 3.2vw, 3.45rem);
+    font-size: var(--card-title-size);
     font-weight: 380;
     letter-spacing: -0.04em;
     line-height: 1.08;
@@ -137,7 +191,7 @@
 }
 
 .processStage:first-child .processStageTitle {
-    font-size: clamp(2.9rem, 3.9vw, 4.15rem);
+    font-size: var(--card-hero-size);
     letter-spacing: -0.045em;
     line-height: 1.02;
 }
@@ -158,19 +212,10 @@
     z-index: 5;
     top: 0;
     left: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    color: var(--ink);
-    font-size: clamp(0.72rem, 0.8vw, 0.8rem);
-    font-weight: 650;
-    letter-spacing: 0.08em;
     opacity: 0;
     pointer-events: none;
-    text-decoration: none;
-    text-transform: uppercase;
     transform: translate3d(0, 0.5rem, 0);
-    transition: color 160ms ease, opacity 280ms ease, transform 280ms ease;
+    transition: background-color 160ms ease, opacity 280ms ease, transform 280ms ease;
 }
 
 .introScrollCta[data-visible='true'] {
@@ -184,10 +229,10 @@
 :is(.processStageBody, .projectsBody, .aboutParagraph, .articlesBody, .farewellBody) {
     width: 100%;
     max-width: none;
-    margin: clamp(1rem, 1.5vw, 1.35rem) 0 0;
+    margin: 1.15rem 0 0;
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: clamp(1rem, 0.5vw + 0.9rem, 1.125rem);
+    font-size: var(--card-body-size);
     font-weight: 370;
     letter-spacing: -0.012em;
     line-height: 1.5;
@@ -237,24 +282,30 @@
     display: flex;
     width: var(--panel-width);
     flex-direction: column;
-    padding: clamp(1.5rem, 3vw, 3.25rem) var(--sidebar-pad-x) clamp(1.25rem, 2.5vw, 2.5rem);
+    padding: var(--sidebar-pad-top) var(--sidebar-pad-x) var(--sidebar-pad-bottom);
     background: transparent;
     pointer-events: none;
     transition: background-color 220ms ease, border-color 220ms ease;
 }
 
+/*
+ * Title bar of the card, laid out like a macOS window toolbar: the menu button
+ * on the left, the wordmark centred, and an empty slot on the right that keeps
+ * the wordmark on the card's centre line (the scrollbar runs down that edge).
+ */
 .sidebarHeader {
+    --toolbar-button: 2.5rem;
     position: relative;
     z-index: 2;
-    display: flex;
+    display: grid;
+    width: calc(var(--panel-width) - 1.5rem);
+    grid-template-columns: var(--toolbar-button) 1fr var(--toolbar-button);
     align-items: center;
-    justify-content: flex-start;
-    gap: 0;
     margin:
-        calc(var(--sidebar-header-inset) - clamp(1.5rem, 3vw, 3.25rem))
+        calc(var(--sidebar-header-inset) - 0.25rem - var(--sidebar-pad-top))
         0
         0
-        -1.8rem;
+        calc(0.75rem - var(--sidebar-pad-x));
     pointer-events: auto;
 }
 
@@ -285,11 +336,10 @@
     position: relative;
     z-index: 1;
     display: block;
-    width: 6.25rem;
-    flex: 0 0 auto;
-    margin-right: auto;
+    grid-column: 2;
+    justify-self: center;
+    width: 7.5rem;
     line-height: 0;
-    transform: translateY(5px);
 }
 
 .brandFull { display: block; width: 100%; height: auto; opacity: 0; }
@@ -304,42 +354,58 @@
 }
 
 
+/*
+ * Round toolbar buttons in the manner of a native macOS app: a faint tinted
+ * disc with a hairline edge and a soft top highlight, a darker fill on hover
+ * and a small press-in when clicked.
+ */
 .themeToggle,
 .menuToggle {
     display: inline-flex;
-    width: 1.8rem;
-    height: 1.8rem;
+    width: 2.5rem;
+    height: 2.5rem;
     align-items: center;
     justify-content: center;
     padding: 0;
     border: 0;
-    background: transparent;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    box-shadow:
+        inset 0 0 0 0.5px color-mix(in srgb, var(--ink) 12%, transparent),
+        inset 0 1px 0 color-mix(in srgb, var(--paper) 40%, transparent);
     color: var(--ink);
     cursor: pointer;
+    transition: background-color 160ms ease, transform 120ms ease;
 }
+
+.themeToggle:active,
+.menuToggle:active {
+    background: color-mix(in srgb, var(--ink) 16%, transparent);
+    transform: scale(0.94);
+}
+
+.menuToggle[aria-expanded='true'] { background: color-mix(in srgb, var(--ink) 13%, transparent); }
 
 .menuToggle {
     position: relative;
     z-index: 1;
-    transform: translateY(7px);
+    grid-column: 1;
 }
 
 .themeToggle {
     position: fixed;
     z-index: 90;
-    top: var(--sidebar-header-inset);
-    right: max(1.15rem, env(safe-area-inset-right));
-    transform: translateY(7px);
+    top: calc(var(--panel-gap) + var(--sidebar-header-inset) - 0.25rem);
+    right: max(var(--panel-gap), env(safe-area-inset-right));
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
 }
 
 .themeToggle svg,
 .menuToggle svg {
     width: 1.25rem;
     height: 1.25rem;
-    overflow: visible;
-    stroke: currentColor;
-    stroke-width: 1.35px;
-    stroke-linejoin: round;
+    stroke-width: 1.75;
 }
 
 .themeIconLight { display: none; }
@@ -347,15 +413,63 @@
 :global(html[data-theme='dark']) .themeIconLight { display: block; }
 :global(html[data-theme='dark']) .themeIconDark { display: none; }
 
-.socialLink,
-.contactAction {
-    color: var(--muted);
-    font-size: clamp(0.7rem, 0.75vw, 0.75rem);
-    font-weight: 650;
-    letter-spacing: 0.08em;
+.socialLink {
+    display: inline-flex;
+    align-items: center;
+    height: 2.25rem;
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 560;
+    letter-spacing: -0.01em;
     text-decoration: none;
-    text-transform: uppercase;
+    transition: color 160ms ease;
 }
+
+/*
+ * Buttons in the manner of an Apple app: capsules set in sentence case.
+ * Filled for the one main action, tinted for everything secondary.
+ */
+.contactAction,
+.aboutMeLink,
+.introScrollCta,
+.farewellContact {
+    display: inline-flex;
+    height: 2.25rem;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 560;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    text-decoration: none;
+    text-transform: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.farewellContact {
+    background: var(--ink);
+    color: var(--paper);
+    transition: background-color 160ms ease, transform 120ms ease;
+}
+
+.contactAction { transition: background-color 160ms ease, transform 120ms ease; }
+
+.contactAction,
+.aboutMeLink,
+.introScrollCta {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    color: var(--ink);
+}
+
+.contactAction:active,
+.aboutMeLink:active,
+.introScrollCta:active,
+.farewellAction:active { transform: scale(0.97); }
 
 .brand:focus-visible,
 .socialLink:focus-visible,
@@ -375,16 +489,11 @@
     pointer-events: none;
 }
 
-.contactAction {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-}
-
-.contactAction svg {
-    width: 0.85rem;
-    height: 0.85rem;
-    transition: opacity 120ms ease;
+.contactAction svg,
+.introScrollCta svg {
+    width: 1rem;
+    height: 1rem;
+    stroke-width: 2;
 }
 
 .scrollbar {
@@ -468,33 +577,33 @@
 }
 
 /*
- * Dropdown menu in the manner of macOS: a small frosted card that grows out of
- * the menu button, with its items settling in one after another.
+ * Menu: large Apple-style rows. On a phone it drops down as a frosted card
+ * under the toolbar; on desktop the main card itself morphs around it.
  */
 .columnMenu {
-    --menu-ease: cubic-bezier(0.32, 0.72, 0, 1);
+    --menu-ease: cubic-bezier(0.2, 0.9, 0.1, 1);
     position: absolute;
     z-index: 4;
-    top: 0.35rem;
-    left: -0.6rem;
-    width: min(15rem, calc(100% + 0.6rem));
-    padding: 0.35rem;
+    top: 0.75rem;
+    right: calc(0.75rem - var(--mobile-controls-right, 0px));
+    left: calc(0.75rem - var(--sidebar-pad-x));
+    padding: 0.4rem;
     border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-    border-radius: 0.875rem;
-    background: color-mix(in srgb, var(--paper) 97%, transparent);
-    box-shadow:
-        0 1px 2px rgba(0, 0, 0, 0.06),
-        0 12px 32px -6px rgba(0, 0, 0, 0.28);
+    border-radius: var(--radius-card);
+    corner-shape: var(--corner-shape, round);
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.32);
     opacity: 0;
     pointer-events: none;
-    transform: translate3d(0, -0.4rem, 0) scale(0.94);
+    transform: translate3d(0, -0.5rem, 0) scale(0.96);
     transform-origin: top left;
     visibility: hidden;
+    -webkit-backdrop-filter: blur(1.5rem) saturate(1.4);
     backdrop-filter: blur(1.5rem) saturate(1.4);
     transition:
         opacity 160ms ease,
-        transform 220ms var(--menu-ease),
-        visibility 0s linear 220ms;
+        transform 260ms var(--menu-ease),
+        visibility 0s linear 260ms;
 }
 
 .columnMenu[data-open='true'] {
@@ -503,15 +612,14 @@
     transform: translate3d(0, 0, 0) scale(1);
     visibility: visible;
     transition:
-        opacity 180ms ease,
-        transform 360ms var(--menu-ease),
+        opacity 200ms ease,
+        transform 520ms var(--menu-ease),
         visibility 0s linear 0s;
 }
 
 .columnMenuList {
     display: flex;
     flex-direction: column;
-    gap: 1px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -520,7 +628,7 @@
 .columnMenuItem {
     display: flex;
     opacity: 0;
-    transform: translate3d(0, -0.25rem, 0);
+    transform: translate3d(0, 0.5rem, 0);
     transition: opacity 120ms ease, transform 120ms ease;
 }
 
@@ -528,25 +636,29 @@
     opacity: 1;
     transform: translate3d(0, 0, 0);
     transition:
-        opacity 240ms ease calc(40ms + var(--item-index, 0) * 22ms),
-        transform 320ms var(--menu-ease) calc(40ms + var(--item-index, 0) * 22ms);
+        opacity 320ms ease calc(90ms + var(--item-index, 0) * 35ms),
+        transform 520ms var(--menu-ease) calc(90ms + var(--item-index, 0) * 35ms);
 }
 
 .columnMenuLink {
     display: flex;
     width: 100%;
+    height: var(--menu-row);
     align-items: center;
-    padding: 0.5rem 0.7rem;
-    border-radius: 0.55rem;
+    padding: 0 0.85rem;
+    border-radius: var(--radius-control);
+    corner-shape: var(--corner-shape, round);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 0.95rem;
-    font-weight: 430;
-    letter-spacing: -0.01em;
-    line-height: 1.25;
+    font-size: 1.375rem;
+    font-weight: 480;
+    letter-spacing: -0.025em;
+    line-height: 1;
     text-decoration: none;
-    transition: background-color 120ms ease;
+    transition: background-color 160ms ease;
 }
+
+.columnMenuLink:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
 
 .columnMenuLink:focus-visible {
     background: color-mix(in srgb, var(--ink) 8%, transparent);
@@ -556,33 +668,39 @@
     position: relative;
     z-index: 4;
     margin-top: -104svh;
-    padding: clamp(5.5rem, 8vw, 8rem) var(--sidebar-pad-x) clamp(8rem, 12vw, 12rem) calc(var(--panel-left) + var(--sidebar-pad-x));
+    padding: 7rem var(--sidebar-pad-x) 10rem calc(var(--panel-left) + var(--sidebar-pad-x));
     background: transparent;
 }
 
-.workIntro {
-    margin-bottom: clamp(3rem, 5vw, 4.5rem);
-}
+.workIntro { margin-bottom: 2rem; }
 
+/*
+ * Lists as an inset grouped table: one tinted rounded block, rows split by
+ * hairlines that start at the text, and a chevron on each row.
+ */
 .projectList {
-    scroll-margin-top: clamp(2rem, 5vw, 4rem);
+    scroll-margin-top: 4rem;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--line);
+    overflow: hidden;
+    border-radius: var(--radius-group);
+    corner-shape: var(--corner-shape, round);
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
     list-style: none;
-    text-shadow: 0 0 0.75rem var(--paper);
 }
 
-.projectList li { border-bottom: 1px solid var(--line); }
+.projectList li + li {
+    background: linear-gradient(var(--line), var(--line)) 1rem 0 / calc(100% - 1rem) 1px no-repeat;
+}
 
 .project {
     display: grid;
     width: 100%;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    row-gap: 0.45rem;
+    row-gap: 0.25rem;
     column-gap: 0.85rem;
-    padding: 1.2rem 0;
+    padding: 0.85rem 1rem;
     border: 0;
     background: transparent;
     color: inherit;
@@ -590,34 +708,36 @@
     font: inherit;
     text-align: left;
     text-decoration: none;
-    transition: opacity 180ms ease;
+    transition: background-color 140ms ease;
 }
+
+.project:active { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 
 .projectName {
     grid-column: 1;
     grid-row: 1;
-    font-size: 1.05rem;
-    font-weight: 520;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
+    font-size: 1rem;
+    font-weight: 560;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
 }
 
 .projectDescription {
-    grid-column: 1 / 3;
+    grid-column: 1;
     grid-row: 2;
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     line-height: 1.4;
 }
 
 .projectMeta {
-    grid-column: 1 / 3;
+    grid-column: 1;
     grid-row: 3;
     color: var(--muted);
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 450;
+    letter-spacing: 0;
+    line-height: 1.35;
     overflow-wrap: anywhere;
 }
 
@@ -625,22 +745,21 @@
     grid-row: 2;
 }
 
-.projectYear { display: block; }
+.projectYear { display: inline; }
+.projectYear::before { content: ' · '; }
 
 .projectArrow,
 .articleArrow {
     grid-column: 2;
-    grid-row: 1;
-    width: 0.95rem;
-    height: 0.95rem;
-    color: var(--muted);
+    grid-row: 1 / -1;
+    align-self: center;
+    width: 1.15rem;
+    height: 1.15rem;
+    color: color-mix(in srgb, var(--ink) 35%, transparent);
     transition: transform 180ms ease, color 180ms ease;
 }
 
-.aboutSection {
-    margin-top: clamp(7rem, 12vw, 11rem);
-    padding-top: clamp(1.5rem, 3vw, 2.75rem);
-}
+.aboutSection { margin-top: 7rem; }
 
 .aboutTerminal { text-shadow: 0 0 0.9rem var(--paper); }
 
@@ -670,27 +789,19 @@
 .aboutParagraph + .aboutParagraph { margin-top: 0.9rem; }
 
 .aboutMeLink {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-top: 2.25rem;
-    color: var(--ink);
-    font-size: clamp(0.7rem, 0.75vw, 0.75rem);
-    font-weight: 650;
-    letter-spacing: 0.08em;
-    text-decoration: none;
-    text-transform: uppercase;
+    margin-top: 1rem;
+    transition: background-color 160ms ease, transform 120ms ease;
 }
 
-.aboutMeLink svg { width: 0.85rem; height: 0.85rem; }
+.aboutMeLink svg { width: 0.95rem; height: 0.95rem; }
 .aboutMeLink:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 
 .articlesSection {
-    scroll-margin-top: clamp(2rem, 5vw, 4rem);
-    margin-top: clamp(7rem, 12vw, 11rem);
+    scroll-margin-top: 4rem;
+    margin-top: 7rem;
 }
 
-.articlesIntro { margin-bottom: clamp(3rem, 5vw, 4.5rem); }
+.articlesIntro { margin-bottom: 2rem; }
 
 .fadeInTitle {
     opacity: 0;
@@ -703,55 +814,23 @@
     transform: translate3d(0, 0, 0);
 }
 
-.farewellSection {
-    margin-top: clamp(8rem, 14vw, 14rem);
-    padding-top: clamp(1.5rem, 3vw, 2.75rem);
-}
+.farewellSection { margin-top: 8rem; }
 
 .farewellActions {
     display: inline-flex;
-    align-items: stretch;
+    align-items: center;
+    gap: 0.5rem;
     margin-top: 1.5rem;
 }
 
 .farewellAction {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 2.25rem;
     margin: 0;
-    padding: 0;
     appearance: none;
-    border: 1px solid var(--ink);
-    border-radius: 0;
-    cursor: pointer;
-    font: inherit;
-    font-size: 0.6rem;
-    font-weight: 650;
-    letter-spacing: 0.08em;
-    line-height: 1;
-    text-decoration: none;
-    text-transform: uppercase;
-    transition: background-color 160ms ease, color 160ms ease;
+    transition: background-color 160ms ease, transform 120ms ease;
 }
 
-.farewellContact {
-    padding: 0 0.95rem;
-    border-right-width: 0;
-    background: transparent;
-    color: var(--ink);
-    white-space: nowrap;
-}
 
-.farewellCopy {
-    width: 2.25rem;
-    flex: 0 0 2.25rem;
-    padding: 0;
-    background: var(--ink);
-    color: var(--paper);
-}
-
-.farewellAction svg { width: 0.8rem; height: 0.8rem; }
+.farewellAction svg { width: 0.95rem; height: 0.95rem; }
 .farewellAction:focus-visible,
 .projectDialogVisit:focus-visible {
     z-index: 1;
@@ -874,35 +953,33 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .introScrollCta:hover,
-    .themeToggle:hover,
-    .menuToggle:hover,
     .projectDialogClose:hover { color: var(--muted); }
 
-    .columnMenuLink:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+    .themeToggle:hover,
+    .menuToggle:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+
+    .columnMenuLink:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 
     .farewellContact:hover,
     .projectDialogLinks .farewellActions:hover .farewellContact {
-        background: color-mix(in srgb, var(--ink) 8%, transparent);
+        background: color-mix(in srgb, var(--ink) 84%, var(--paper));
     }
 
-    .farewellCopy:hover,
-    .projectDialogLinks .farewellActions:hover .farewellCopy {
-        background: color-mix(in srgb, var(--ink) 82%, var(--paper));
+    .contactAction:hover,
+    .aboutMeLink:hover,
+    .introScrollCta:hover {
+        background: color-mix(in srgb, var(--ink) 12%, transparent);
     }
 
-    .socialLink:hover,
-    .contactAction:hover { color: var(--ink); }
-    .aboutMeLink:hover { color: var(--muted); }
+    .socialLink:hover { color: var(--muted); }
 
-    .projectList:has(.project:hover) .project:not(:hover) { opacity: 0.38; }
+    .project:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 
     .project:hover .projectArrow,
-    .project:hover .articleArrow { color: var(--ink); }
-
-    .project:hover .projectArrow { transform: rotate(90deg); }
-
-    .project:hover .articleArrow { transform: translate3d(0.12rem, -0.12rem, 0); }
+    .project:hover .articleArrow {
+        color: var(--muted);
+        transform: translate3d(0.15rem, 0, 0);
+    }
 }
 
 /*
@@ -915,6 +992,147 @@
  * menu, buttons and any surface drawn in paper match the card exactly; only the
  * card itself is painted with the pure colour at --panel-opacity.
  */
+@supports (corner-shape: squircle) {
+    .siteShell {
+        --corner-shape: superellipse(1.6);
+        --radius-card: 2rem;
+        --radius-group: 1.375rem;
+        --radius-control: 0.875rem;
+    }
+}
+
+/*
+ * Desktop: the main card stops just short of the bottom and the footer sits on
+ * a second, small card of its own below it.
+ */
+@media (min-width: 801px) {
+    /*
+     * The text now scrolls up to the top of the card and fades out under the
+     * toolbar through a gradient in the card's own tone.
+     */
+    .siteShell {
+        --panel-content-top: 0.5rem;
+        --panel-content-bottom: 1.5rem;
+    }
+
+    .sidebar::before {
+        position: absolute;
+        z-index: -1;
+        top: 1px;
+        right: 1px;
+        left: 1px;
+        height: 7.5rem;
+        border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
+        corner-shape: var(--corner-shape, round);
+        background: linear-gradient(
+            to bottom,
+            var(--paper) 0,
+            var(--paper) 3.25rem,
+            color-mix(in srgb, var(--paper) 70%, transparent) 4.75rem,
+            transparent 100%
+        );
+        content: '';
+        pointer-events: none;
+        transition: opacity 200ms ease 360ms;
+    }
+
+    .siteShell[data-menu-open='true'] .sidebar::before {
+        opacity: 0;
+        transition: opacity 80ms ease;
+    }
+
+    .panel,
+    .processOverlay {
+        bottom: calc(var(--panel-gap) + var(--footer-card-height) + var(--footer-card-gap));
+    }
+
+    .scrollbar {
+        bottom: calc(var(--panel-gap) + var(--footer-card-height) + var(--footer-card-gap) + 0.5rem);
+    }
+
+    .sidebarBottom {
+        position: absolute;
+        top: calc(100% - var(--footer-card-height));
+        left: 0;
+        width: 100%;
+        height: var(--footer-card-height);
+        align-items: center;
+        padding: 0 0.625rem 0 1.25rem;
+        border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+        border-radius: var(--radius-card);
+        corner-shape: var(--corner-shape, round);
+        background: var(--panel-bg);
+        transition:
+            top var(--morph),
+            width var(--morph),
+            background-color 220ms ease,
+            border-color 220ms ease;
+    }
+
+    /*
+     * Morph: the main card shrinks to the menu's size in width and height,
+     * its toolbar follows, and the footer card rides along just below it.
+     */
+    .panel {
+        transition:
+            bottom var(--morph),
+            width var(--morph),
+            background-color 220ms ease,
+            border-color 220ms ease;
+    }
+
+    .sidebarHeader { transition: width var(--morph); }
+
+    .siteShell[data-menu-open='true'] .panel {
+        bottom: calc(100% - var(--panel-gap) - var(--menu-card-height));
+        width: var(--menu-card-width);
+    }
+
+    .siteShell[data-menu-open='true'] .sidebarHeader { width: calc(var(--menu-card-width) - 1.5rem); }
+
+    .siteShell[data-menu-open='true'] .sidebarBottom {
+        top: calc(var(--menu-card-height) + var(--footer-card-gap));
+        width: var(--menu-card-width);
+    }
+
+    /* The page content steps out of the way first and comes back once the card has grown. */
+    :is(.processOverlay, .workSection) {
+        transition: opacity 260ms ease 220ms;
+    }
+
+    .siteShell[data-menu-open='true'] :is(.processOverlay, .workSection) {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 120ms ease;
+    }
+
+    .siteShell[data-menu-open='true'] .introScrollCta {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 120ms ease;
+    }
+
+    .scrollbar { transition: opacity 260ms ease 220ms; }
+    .siteShell[data-menu-open='true'] .scrollbar { transition: opacity 120ms ease; }
+
+    /* Inside the morphed card the menu needs no chrome of its own. */
+    .columnMenu {
+        top: 0.5rem;
+        right: auto;
+        width: calc(var(--menu-card-width) - 1rem);
+        left: calc(0.5rem - var(--sidebar-pad-x));
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        transform: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .columnMenu[data-open='true'] { transform: none; }
+}
+
 @media (min-width: 801px) {
     :global(html:not([data-theme='dark'])) :is(.panel, .sidebar, .processOverlay, .introScrollCta, .workSection, .scrollbar) {
         --paper: color-mix(in srgb, #232323 var(--panel-opacity), #f2eee6);
@@ -949,7 +1167,6 @@
 
     .siteShell {
         --panel-gap: 0px;
-        --panel-radius: 0px;
         --panel-left: 0px;
         --panel-width: 100%;
         --panel-content-top: max(3.75rem, calc(env(safe-area-inset-top) + 3.25rem));
@@ -979,24 +1196,21 @@
         border-bottom: 0;
     }
 
+    /* Same toolbar on a phone: menu left, wordmark centred, theme button in the right slot. */
     .sidebarHeader {
-        align-items: center;
-        gap: 0.15rem;
-        margin: 0;
-        padding-right: 2.65rem;
+        --toolbar-button: 2.75rem;
+        width: auto;
+        margin:
+            0
+            calc(0.75rem - var(--mobile-controls-right))
+            0
+            calc(0.75rem - var(--mobile-edge-x));
         transform: translateZ(0);
-    }
-
-    .brand { order: 2; }
-
-    .menuToggle {
-        order: 1;
-        margin-left: -0.625rem;
     }
 
     .themeToggle {
         top: max(0.625rem, env(safe-area-inset-top));
-        right: max(var(--mobile-controls-right), env(safe-area-inset-right));
+        right: max(0.75rem, env(safe-area-inset-right));
     }
 
     .sidebarTop { z-index: 1; }
@@ -1012,7 +1226,10 @@
         margin-left: 0;
     }
 
-    .sidebarBottom { margin-top: auto; }
+    .sidebarBottom {
+        align-items: center;
+        margin: auto calc(0.75rem - var(--mobile-controls-right)) 0 0;
+    }
     .brandFull { display: block; }
     .growthSection { height: 560svh; }
 
@@ -1025,22 +1242,15 @@
         line-height: 1.03;
     }
 
-    .introScrollCta {
-        font-size: 0.7rem;
-    }
 
     .themeToggle,
     .menuToggle {
-        width: 2.5rem;
-        height: 2.5rem;
+        width: 2.75rem;
+        height: 2.75rem;
     }
 
     .themeToggle svg,
-    .menuToggle svg {
-        width: 1.25rem;
-        height: 1.25rem;
-        stroke-width: 1.35px;
-    }
+    .menuToggle svg { width: 1.35rem; height: 1.35rem; }
 
     .scrollbar {
         z-index: 90;
@@ -1067,9 +1277,9 @@
     .projectName { grid-column: 1; grid-row: 1; }
     .projectArrow,
     .articleArrow { grid-column: 2; grid-row: 1; }
-    .projectDescription { font-size: 0.75rem; }
+    .projectDescription { font-size: 0.8125rem; }
 
-    .projectMeta { font-size: 0.58rem; }
+    .projectMeta { font-size: 0.6875rem; }
 
     .aboutSection { margin-top: 8rem; }
 
@@ -1089,7 +1299,8 @@
         width: auto;
         padding: 1.15rem calc(var(--mobile-edge-x) - 0.75rem) 1.3rem;
         border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
-        border-radius: 1.1rem;
+        border-radius: var(--radius-card);
+        corner-shape: var(--corner-shape, round);
         background: color-mix(in srgb, var(--paper) 86%, transparent);
         text-shadow: none;
         -webkit-backdrop-filter: blur(14px) saturate(1.15);
@@ -1097,7 +1308,7 @@
     }
 
     /* Room inside the first card for the link that follows its text. */
-    .processStage:first-child { padding-bottom: 3.4rem; }
+    .processStage:first-child { padding-bottom: 4.25rem; }
 
     /* Flat frosted bars behind the header and footer, as tall as the bands the text is cut to. */
     .sidebar::before,
@@ -1130,9 +1341,7 @@
         line-height: 1.5;
     }
 
-    .socialLink,
-    .contactAction,
-    .aboutMeLink { font-size: 0.68rem; }
+    .contactAction { height: 2rem; padding: 0 0.85rem; font-size: 0.8125rem; }
 
     .projectDialog {
         width: 100%;
