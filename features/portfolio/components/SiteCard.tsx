@@ -11,7 +11,8 @@ import { CONTACT_EMAIL } from '../lib/contact';
 import { AsciiField } from './AsciiField';
 import { CardCollapseToggle } from './CardCollapse';
 import { lastPage, markLeaving } from '../lib/navigation';
-import { ColumnMenuPanel, ColumnMenuToggle, type ColumnMenuItem } from './ColumnMenu';
+import { toggleTheme } from '../lib/theme';
+import { ColumnMenuFooter, ColumnMenuPanel, ColumnMenuToggle, type ColumnMenuItem } from './ColumnMenu';
 import portfolioStyles from './portfolio.module.css';
 import styles from './site-card.module.css';
 
@@ -31,18 +32,6 @@ export type SiteCardCopy = {
     menuMe: string;
     menuBack: string;
 };
-
-function toggleTheme() {
-    const currentTheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-    const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = nextTheme;
-    document.documentElement.style.colorScheme = nextTheme;
-    try {
-        window.localStorage.setItem('basezero-theme', nextTheme);
-    } catch {
-        // The preference still applies to the current page.
-    }
-}
 
 /**
  * The card every inner page shares with the home: a floating panel with the
@@ -223,6 +212,7 @@ export function SiteCard({
                         label={copy.menuLabel}
                         items={menuItems}
                         onNavigate={() => setMenuOpen(false)}
+                        footer={<ColumnMenuFooter contactAction={copy.contactAction} themeToggle={copy.themeToggle} />}
                     />
                     <div className={styles.body}>{children}</div>
                 </div>

@@ -5,7 +5,6 @@ import { SCRAMBLE_GLYPHS, createRandom } from '../lib/ascii-field';
 import {
     BUILD_BAND,
     MEADOW_RAMP,
-    coverCrop,
     frontOffsets,
     glyphForTone,
     inkColor,
@@ -18,6 +17,7 @@ import {
     decodeTimesFor,
     fadeFor,
     pushFor,
+    sceneLayout,
     toneFor,
     videoTimeFor,
 } from '../lib/ascii-meadow';
@@ -51,6 +51,8 @@ const SCENE_SRC = '/assets/bloom.mp4';
 /** Keeps the flower in frame when the view is narrower than the video. */
 const SCENE_FOCUS_X = 0.75;
 const SCENE_FOCUS_Y = 0.5;
+/** Up to this width a view taller than it is wide is a phone held upright: the flower stands on its foot. */
+const UPRIGHT_MAX_WIDTH = 800;
 /** The video itself stays a faint wash beneath the glyphs. */
 const IMAGE_ALPHA_LIGHT = 0.18;
 const IMAGE_ALPHA_DARK = 0.1;
@@ -189,6 +191,7 @@ export function AsciiField({ mode = 'bloom', className }: { mode?: 'bloom' | 'am
         video.setAttribute('muted', '');
         video.setAttribute('playsinline', '');
         let videoReady = false;
+        let backdrop = '#000';
         let frameDirty = false;
         let minLum = 1;
         let maxLum = 0;
@@ -336,9 +339,15 @@ export function AsciiField({ mode = 'bloom', className }: { mode?: 'bloom' | 'am
                 still.width = canvas!.width;
                 still.height = canvas!.height;
             }
-            const crop = coverCrop(video.videoWidth, video.videoHeight, width, height, SCENE_FOCUS_X, SCENE_FOCUS_Y);
+            const upright = width <= UPRIGHT_MAX_WIDTH && height > width;
+            const { crop, dx, dy, dw, dh } = sceneLayout(video.videoWidth, video.videoHeight, width, height, upright, SCENE_FOCUS_X, SCENE_FOCUS_Y);
             stillContext!.globalCompositeOperation = 'source-over';
-            stillContext!.drawImage(video, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, still.width, still.height);
+            // Where the scene does not reach, the video's own backdrop carries on, so the band has no edge.
+            if (upright) {
+                stillContext!.fillStyle = backdrop;
+                stillContext!.fillRect(0, 0, still.width, still.height);
+            }
+            stillContext!.drawImage(video, crop.sx, crop.sy, crop.sw, crop.sh, dx * dpr, dy * dpr, dw * dpr, dh * dpr);
             if (!darkPaper) {
                 stillContext!.globalCompositeOperation = 'difference';
                 stillContext!.fillStyle = '#ffffff';
@@ -821,8 +830,18 @@ export function AsciiField({ mode = 'bloom', className }: { mode?: 'bloom' | 'am
         });
         themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
 
+        /** The colour of the video's empty backdrop, read from its top corner. */
+        function readBackdrop() {
+            sampler.width = 1;
+            sampler.height = 1;
+            samplerContext!.drawImage(video, 0, 0, 16, 16, 0, 0, 1, 1);
+            const [red, green, blue] = samplerContext!.getImageData(0, 0, 1, 1).data;
+            backdrop = `rgb(${red},${green},${blue})`;
+        }
+
         function handleVideoReady() {
             if (disposed || videoReady) return;
+            readBackdrop();
             videoReady = true;
             frameDirty = true;
             requestFrame();

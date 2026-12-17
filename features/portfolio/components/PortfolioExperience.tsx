@@ -11,11 +11,13 @@ import { AppGrid } from './AppGrid';
 import { AsciiField } from './AsciiField';
 import { CONTACT_EMAIL } from '../lib/contact';
 import { markLeaving } from '../lib/navigation';
+import { toggleTheme } from '../lib/theme';
 import { CardCollapseToggle } from './CardCollapse';
-import { ColumnMenuPanel, ColumnMenuToggle, type ColumnMenuItem } from './ColumnMenu';
+import { ColumnMenuFooter, ColumnMenuPanel, ColumnMenuToggle, type ColumnMenuItem } from './ColumnMenu';
 import { FadeInTitle } from './FadeInTitle';
 import { GrowthNarrative } from './GrowthNarrative';
 import { PortfolioScrollbar } from './PortfolioScrollbar';
+import { SiteFooter } from './SiteFooter';
 import { TerminalAbout } from './TerminalAbout';
 import styles from './portfolio.module.css';
 
@@ -150,20 +152,6 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
         { href: '#contact', label: copy.menuContact },
     ];
 
-    function toggleTheme() {
-        const currentTheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-        const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = nextTheme;
-        document.documentElement.style.colorScheme = nextTheme;
-        try {
-            window.localStorage.setItem('basezero-theme', nextTheme);
-        } catch {
-            // The visual preference still applies for the current session.
-        }
-    }
-
-
-
     return (
         <div
             id="top"
@@ -223,6 +211,7 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
                         label={copy.menuLabel}
                         items={menuItems}
                         onNavigate={() => setMenuOpen(false)}
+                        footer={<ColumnMenuFooter contactAction={copy.contactAction} themeToggle={copy.themeToggle} />}
                     />
                 </div>
                 <div className={styles.sidebarBottom}>
@@ -310,6 +299,8 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
                         <FadeInTitle className={styles.farewellTitle}>{copy.farewellTitle}</FadeInTitle>
                         <p className={styles.farewellBody}>{copy.farewellBody}</p>
                     </section>
+
+                    <SiteFooter contactAction={copy.contactAction} aboutHref={copy.aboutMeHref} />
                 </section>
             </main>
         </div>

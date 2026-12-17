@@ -1,5 +1,7 @@
 'use client';
 
+import { SiteFooter } from '@/features/portfolio/components/SiteFooter';
+import { getAboutPath } from '@/features/about/lib/paths';
 import { CardFacts, CardLinks, CardStack, SiteCard, type CardFact } from '@/features/portfolio/components/SiteCard';
 import type { ArticlesIndexCopy } from './ArticlesIndexPage';
 import styles from './article.module.css';
@@ -30,6 +32,7 @@ export function ArticlesIndexEnd(props: Props) {
     return (
         <footer className={styles.mobileArticleEnd}>
             <Archive {...props} />
+            <SiteFooter contactAction={props.copy.contactAction} aboutHref={getAboutPath(props.locale === 'en' ? 'en' : 'es')} />
         </footer>
     );
 }

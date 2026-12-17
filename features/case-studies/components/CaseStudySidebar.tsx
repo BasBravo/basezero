@@ -1,5 +1,7 @@
 'use client';
 
+import { SiteFooter } from '@/features/portfolio/components/SiteFooter';
+import { getAboutPath } from '@/features/about/lib/paths';
 import Image from 'next/image';
 import { projectMarks } from '@/content/project-marks';
 import styles from '@/features/articles/components/article.module.css';
@@ -52,6 +54,7 @@ export function CaseStudyEnd(props: CaseStudySidebarProps) {
     return (
         <footer className={styles.mobileArticleEnd}>
             <CaseStudyDetails {...props} />
+            <SiteFooter contactAction={props.copy.contactAction} aboutHref={getAboutPath(props.study.locale === 'en' ? 'en' : 'es')} />
         </footer>
     );
 }

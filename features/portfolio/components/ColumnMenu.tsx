@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, type CSSProperties } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
+import { CONTACT_EMAIL } from '../lib/contact';
+import { toggleTheme } from '../lib/theme';
 import styles from './portfolio.module.css';
 
 export type ColumnMenuItem = {
@@ -22,6 +24,8 @@ type ColumnMenuPanelProps = {
     label: string;
     items: ColumnMenuItem[];
     onNavigate: () => void;
+    /** Shown under the links on a phone, where the menu fills the screen. */
+    footer?: ReactNode;
 };
 
 export function ColumnMenuToggle({ open, openLabel, closeLabel, onToggle }: ColumnMenuToggleProps) {
@@ -39,7 +43,7 @@ export function ColumnMenuToggle({ open, openLabel, closeLabel, onToggle }: Colu
     );
 }
 
-export function ColumnMenuPanel({ open, label, items, onNavigate }: ColumnMenuPanelProps) {
+export function ColumnMenuPanel({ open, label, items, onNavigate, footer }: ColumnMenuPanelProps) {
     const onNavigateRef = useRef(onNavigate);
     const menuRef = useRef<HTMLElement>(null);
 
@@ -131,6 +135,26 @@ export function ColumnMenuPanel({ open, label, items, onNavigate }: ColumnMenuPa
                     </li>
                 ))}
             </ul>
+            {footer ? <div className={styles.columnMenuFooter}>{footer}</div> : null}
         </nav>
+    );
+}
+
+/**
+ * The foot of the menu on a phone: the way to get in touch and the colour
+ * mode, which on a phone have no bar of their own.
+ */
+export function ColumnMenuFooter({ contactAction, themeToggle }: { contactAction: string; themeToggle: string }) {
+    return (
+        <>
+            <a className={styles.farewellContact} href={`mailto:${CONTACT_EMAIL}`}>
+                <span>{contactAction}</span>
+                <ArrowUpRight aria-hidden="true" />
+            </a>
+            <button className={styles.menuThemeToggle} type="button" onClick={toggleTheme} aria-label={themeToggle}>
+                <Sun className={styles.themeIconLight} aria-hidden="true" />
+                <Moon className={styles.themeIconDark} aria-hidden="true" />
+            </button>
+        </>
     );
 }

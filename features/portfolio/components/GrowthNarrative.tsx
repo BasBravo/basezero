@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowDown } from 'lucide-react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import styles from './portfolio.module.css';
 
 type NarrativeStep = {
@@ -90,6 +90,7 @@ export function GrowthNarrative({
             previousTimestamp = timestamp;
             const easing = reducedMotion ? 1 : 1 - Math.exp(-15 * delta);
             progress += (targetProgress - progress) * easing;
+            narrativeOverlay.style.setProperty('--narrative', progress.toFixed(4));
 
             const nextActiveStage = sceneIsVisible
                 ? narrativeTimings.findIndex(({ start, end }) => progress >= start && progress < end)
@@ -170,6 +171,18 @@ export function GrowthNarrative({
     return (
         <>
             <div ref={overlayRef} className={styles.processOverlay} aria-hidden="true">
+                {/* Phone only: one segment per stage, filling as the scroll moves through it, like a run of stories. */}
+                <div className={styles.processProgress}>
+                    {narrativeItems.map((item, index) => (
+                        <span
+                            key={item.number}
+                            style={{
+                                '--from': Math.max(0, narrativeTimings[index]?.start ?? 0),
+                                '--to': narrativeTimings[index]?.end ?? 1,
+                            } as CSSProperties}
+                        />
+                    ))}
+                </div>
                 <ol className={styles.processStageList}>
                     {narrativeItems.map((item, index) => (
                         <li
@@ -179,6 +192,11 @@ export function GrowthNarrative({
                             className={styles.processStage}
                             key={item.number}
                         >
+                            {index > 0 ? (
+                                <span className={styles.processStageIndex}>
+                                    {item.number} / {String(processSteps.length).padStart(2, '0')}
+                                </span>
+                            ) : null}
                             <div className={styles.processStageTitle}>
                                 {item.title}
                             </div>

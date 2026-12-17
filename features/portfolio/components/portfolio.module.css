@@ -1194,68 +1194,39 @@
     }
 }
 
+/* Phone-only pieces: hidden on desktop, where the card carries their job. */
+.processProgress,
+.processStageIndex,
+.columnMenuFooter,
+.siteFooter { display: none; }
+
+/*
+ * Phone. No card and no bars: a slim toolbar floats over the page on a wash of
+ * paper, the narrative stands at the top of the view and the flower grows up
+ * from its foot, as wide as the screen. The menu becomes a sheet of its own,
+ * and the page closes on a footer instead of keeping one on screen.
+ */
 @media (max-width: 800px) {
     .siteShell {
         --mobile-edge-x: clamp(1.25rem, 5.6vw, 1.75rem);
-        --mobile-content-end: clamp(3rem, 12vw, 4.25rem);
-        --mobile-controls-right: 0.4rem;
+        --mobile-content-end: var(--mobile-edge-x);
+        --mobile-controls-right: 0px;
+        --mobile-bar: calc(env(safe-area-inset-top) + 3.75rem);
         --sidebar-pad-x: var(--mobile-edge-x);
-                            }
-
-    .siteShell {
         --panel-gap: 0px;
         --panel-left: 0px;
         --panel-width: 100%;
-        --panel-content-top: max(3.75rem, calc(env(safe-area-inset-top) + 3.25rem));
-        --panel-content-bottom: max(3.25rem, calc(env(safe-area-inset-bottom) + 2.75rem));
+        --panel-content-top: 0px;
+        --panel-content-bottom: 0px;
+        --card-hero-size: clamp(2.6rem, 11.6vw, 3.5rem);
+        --card-title-size: clamp(2.2rem, 9.8vw, 3rem);
+        --card-body-size: 1.0625rem;
     }
 
-    /* On a phone the panel only marks the band between header and footer that the text is cut to. */
+    /* The panel only marks the view the work section is clipped to. */
     .panel {
         border: 0;
         background: transparent;
-    }
-
-    .workSection { background: var(--paper); }
-
-
-    .sidebar {
-        position: fixed;
-        z-index: 80;
-        width: 100%;
-        height: 100dvh;
-        min-height: 0;
-        padding:
-            max(0.625rem, env(safe-area-inset-top))
-            max(var(--mobile-controls-right), env(safe-area-inset-right))
-            max(0.625rem, env(safe-area-inset-bottom))
-            max(var(--mobile-edge-x), env(safe-area-inset-left));
-        border-bottom: 0;
-    }
-
-    /* Same toolbar on a phone: menu left, wordmark centred, theme button in the right slot. */
-    .sidebarHeader {
-        --toolbar-button: 2.75rem;
-        width: auto;
-        margin:
-            0
-            calc(0.75rem - var(--mobile-controls-right))
-            0
-            calc(0.75rem - var(--mobile-edge-x));
-        transform: translateZ(0);
-    }
-
-    .themeToggle {
-        top: max(0.625rem, env(safe-area-inset-top));
-        right: max(0.75rem, env(safe-area-inset-right));
-    }
-
-    .sidebarTop { z-index: 1; }
-
-    .sidebarBottom {
-        position: relative;
-        z-index: 2;
-        transform: translateZ(0);
     }
 
     .contentColumn {
@@ -1263,122 +1234,332 @@
         margin-left: 0;
     }
 
-    .sidebarBottom {
-        align-items: center;
-        margin: auto calc(0.75rem - var(--mobile-controls-right)) 0 0;
+    /* Toolbar: the wordmark on the left, the menu on the right, nothing else. */
+    .sidebar {
+        position: fixed;
+        z-index: 80;
+        width: 100%;
+        height: 100dvh;
+        min-height: 0;
+        padding: 0;
     }
+
+    /* A wash of paper behind the toolbar, solid where the wordmark sits and gone just below it. */
+    .sidebar::before {
+        position: absolute;
+        z-index: -1;
+        top: 0;
+        right: 0;
+        left: 0;
+        height: calc(var(--mobile-bar) + 1.5rem);
+        background: linear-gradient(
+            to bottom,
+            var(--paper) 0,
+            var(--paper) calc(100% - 1.5rem),
+            color-mix(in srgb, var(--paper) 0%, transparent) 100%
+        );
+        content: '';
+        pointer-events: none;
+    }
+
+    .sidebarHeader {
+        --toolbar-button: 2.75rem;
+        width: auto;
+        height: var(--mobile-bar);
+        grid-template-columns: minmax(0, 1fr) auto;
+        margin: 0;
+        padding:
+            env(safe-area-inset-top)
+            max(0.5rem, env(safe-area-inset-right))
+            0
+            max(var(--mobile-edge-x), env(safe-area-inset-left));
+        transform: translateZ(0);
+    }
+
+    .brand {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+        width: 6.5rem;
+    }
+
     .brandFull { display: block; }
+
+    .menuToggle {
+        grid-column: 2;
+        grid-row: 1;
+        width: 2.75rem;
+        height: 2.75rem;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .menuToggle[aria-expanded='true'] { background: transparent; }
+    .menuToggle:active { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+    .menuToggle svg { width: 1.5rem; height: 1.5rem; stroke-width: 1.5; }
+
+    /* The theme and the contact live in the menu; the scrollbar is the phone's own. */
+    .themeToggle,
+    .sidebarBottom,
+    .scrollbar { display: none; }
+
+    .sidebarTop { z-index: 1; }
+
+    /* Menu: a sheet of paper over the whole screen, with the links set large. */
+    .columnMenu {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        padding:
+            calc(var(--mobile-bar) + 1.5rem)
+            var(--mobile-edge-x)
+            max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem));
+        border: 0;
+        border-radius: 0;
+        background: var(--paper);
+        box-shadow: none;
+        transform: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        overscroll-behavior: contain;
+        touch-action: none;
+    }
+
+    .columnMenu[data-open='true'] { transform: none; }
+
+    .columnMenuList { gap: 0.15rem; }
+
+    .columnMenuLink {
+        height: auto;
+        padding: 0.4rem 0;
+        border-radius: 0;
+        font-size: clamp(2.1rem, 9.4vw, 2.75rem);
+        font-weight: 400;
+        letter-spacing: -0.04em;
+        line-height: 1.08;
+        transition: opacity 160ms ease;
+    }
+
+    .columnMenuLink:active,
+    .columnMenuLink:focus-visible { background: transparent; opacity: 0.5; }
+
+    .columnMenuFooter {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-top: auto;
+        opacity: 0;
+        transform: translate3d(0, 0.5rem, 0);
+        transition: opacity 120ms ease, transform 120ms ease;
+    }
+
+    .columnMenu[data-open='true'] .columnMenuFooter {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition:
+            opacity 320ms ease 320ms,
+            transform 520ms var(--menu-ease) 320ms;
+    }
+
+    .columnMenuFooter .farewellContact {
+        height: 3rem;
+        padding: 0 1.35rem;
+        font-size: 1rem;
+    }
+
+    .menuThemeToggle {
+        display: inline-flex;
+        width: 3rem;
+        height: 3rem;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--ink) 7%, transparent);
+        color: var(--ink);
+        cursor: pointer;
+        transition: background-color 160ms ease, transform 120ms ease;
+    }
+
+    .menuThemeToggle:active { transform: scale(0.94); }
+    .menuThemeToggle:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+    .menuThemeToggle svg { width: 1.3rem; height: 1.3rem; stroke-width: 1.75; }
+
+    /* The narrative: a run of stages at the top of the view, over the scene, with no card behind them. */
     .growthSection { height: 560svh; }
 
-    :is(.processStageTitle, .projectsTitle, .aboutTitle, .articlesTitle, .farewellTitle, .projectDialogTitle) {
-        font-size: clamp(2.35rem, 11vw, 3.15rem);
+    .processProgress {
+        position: absolute;
+        top: calc(var(--mobile-bar) + 1.25rem);
+        right: var(--mobile-edge-x);
+        left: var(--mobile-edge-x);
+        display: flex;
+        gap: 0.3rem;
+        /* Gone once the last stage has played, before the work section arrives. */
+        opacity: clamp(0, (0.92 - var(--narrative, 0)) * 30, 1);
+    }
+
+    .processProgress > span {
+        position: relative;
+        height: 2px;
+        flex: 1;
+        overflow: hidden;
+        border-radius: 1px;
+        background: color-mix(in srgb, var(--ink) 16%, transparent);
+    }
+
+    .processProgress > span::after {
+        position: absolute;
+        inset: 0;
+        background: var(--ink);
+        content: '';
+        transform: scaleX(clamp(0, (var(--narrative, 0) - var(--from)) / (var(--to) - var(--from)), 1));
+        transform-origin: left;
+    }
+
+    .processStage {
+        --stage-center-offset: 0%;
+        top: calc(var(--mobile-bar) + 3rem);
+        right: var(--mobile-edge-x);
+        left: var(--mobile-edge-x);
+        width: auto;
+        padding: 0;
+        text-shadow: none;
+    }
+
+    .processStageIndex {
+        display: block;
+        margin-bottom: 1rem;
+        color: var(--muted);
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
     }
 
     .processStage:first-child .processStageTitle {
-        font-size: clamp(2.7rem, 12vw, 3.3rem);
-        line-height: 1.03;
+        font-size: var(--card-hero-size);
+        line-height: 1.02;
     }
 
+    .processStageBody { max-width: 32rem; }
 
-    .themeToggle,
-    .menuToggle {
-        width: 2.75rem;
+    /* The hero's one action, filled. */
+    .introScrollCta {
         height: 2.75rem;
+        padding: 0 1.2rem;
+        background: var(--ink);
+        color: var(--paper);
+        font-size: 0.9375rem;
     }
 
-    .themeToggle svg,
-    .menuToggle svg { width: 1.35rem; height: 1.35rem; }
+    .introScrollCta:active { background: color-mix(in srgb, var(--ink) 84%, var(--paper)); }
 
-    .scrollbar {
-        z-index: 90;
-        top: max(4rem, calc(env(safe-area-inset-top) + 3.1rem));
-        left: auto;
-        right: 0;
-        bottom: max(3.8rem, calc(env(safe-area-inset-bottom) + 3rem));
-        width: 2.75rem;
-    }
-
-    .scrollbarControl {
-        width: 2.75rem;
-        flex-shrink: 0;
-        padding-right: 0;
-    }
-
+    /* The work section rises over the scene on paper, its top edge melting into it. */
     .workSection {
-        padding-right: var(--mobile-content-end);
-        padding-left: var(--mobile-edge-x);
+        padding: 9rem var(--mobile-edge-x) 0;
+        background: linear-gradient(
+            to bottom,
+            color-mix(in srgb, var(--paper) 0%, transparent) 0,
+            var(--paper) 7rem
+        );
+    }
+
+    :is(.processStageBody, .projectsBody, .aboutParagraph, .articlesBody, .farewellBody) {
+        margin-top: 1rem;
+        line-height: 1.5;
     }
 
     .project { grid-template-columns: minmax(0, 1fr) auto; }
-
-    .projectName { grid-column: 1; grid-row: 1; }
+    .projectName { grid-column: 1; grid-row: 1; font-size: 1.0625rem; }
     .projectArrow,
     .articleArrow { grid-column: 2; grid-row: 1; }
-    .projectDescription { font-size: 0.8125rem; }
+    .projectDescription { font-size: 0.875rem; }
+    .projectMeta { font-size: 0.8125rem; }
 
-    .projectMeta { font-size: 0.6875rem; }
+    .aboutMeLink {
+        height: 2.75rem;
+        padding: 0 1.2rem;
+        font-size: 0.9375rem;
+    }
 
-    .aboutSection { margin-top: 8rem; }
+    .aboutSection,
+    .articlesSection { margin-top: 6.5rem; }
 
     .aboutSection,
     .articlesSection,
     .farewellSection { scroll-margin-top: 5rem; }
 
-    /*
-     * On a phone the text sits over the scene itself, so each stage is carried
-     * on its own frosted card, in the same language as the desktop panel.
-     */
-    .processStage {
-        --stage-center-offset: 0%;
-        top: calc(var(--panel-content-top) + 0.75rem);
-        right: 2.75rem;
-        left: 0.75rem;
-        width: auto;
-        padding: 1.15rem calc(var(--mobile-edge-x) - 0.75rem) 1.3rem;
-        border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
-        border-radius: var(--radius-card);
-        corner-shape: var(--corner-shape, round);
-        background: color-mix(in srgb, var(--paper) 86%, transparent);
-        text-shadow: none;
-        -webkit-backdrop-filter: blur(14px) saturate(1.15);
-        backdrop-filter: blur(14px) saturate(1.15);
+    .farewellSection { margin-top: 6.5rem; }
+
+    /* Where every page ends on a phone. */
+    .siteFooter {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1.75rem;
+        margin: 5rem calc(var(--mobile-edge-x) * -1) 0;
+        padding:
+            2.75rem
+            var(--mobile-edge-x)
+            max(2.25rem, calc(env(safe-area-inset-bottom) + 1.5rem));
+        border-top: 1px solid var(--line);
     }
 
-    /* Room inside the first card for the link that follows its text. */
-    .processStage:first-child { padding-bottom: 4.25rem; }
+    .siteFooterMark {
+        position: relative;
+        display: block;
+        width: 8rem;
+        line-height: 0;
+    }
 
-    /* Flat frosted bars behind the header and footer, as tall as the bands the text is cut to. */
-    .sidebar::before,
-    .sidebar::after {
+    .siteFooterMark img {
+        display: block;
+        width: 100%;
+        height: auto;
+        opacity: 0;
+    }
+
+    .siteFooterMark::before {
         position: absolute;
-        z-index: -1;
-        right: 0;
-        left: 0;
-        background: color-mix(in srgb, var(--paper) 86%, transparent);
+        inset: 0;
+        background: var(--ink);
         content: '';
-        -webkit-backdrop-filter: blur(14px) saturate(1.15);
-        backdrop-filter: blur(14px) saturate(1.15);
+        mask: url('/logotipo.svg') center / contain no-repeat;
     }
 
-    .sidebar::before {
-        top: 0;
-        height: var(--panel-content-top);
-        border-bottom: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
-    }
-
-    .sidebar::after {
-        bottom: 0;
-        height: var(--panel-content-bottom);
-        border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
-    }
-
-    :is(.processStageBody, .projectsBody, .aboutParagraph, .articlesBody, .farewellBody) {
-        margin-top: 1rem;
+    .siteFooter .farewellContact {
+        height: 3.25rem;
+        justify-content: center;
         font-size: 1rem;
-        line-height: 1.5;
     }
 
-    .contactAction { height: 2rem; padding: 0 0.85rem; font-size: 0.8125rem; }
+    .siteFooter .farewellContact:active { background: color-mix(in srgb, var(--ink) 84%, var(--paper)); }
+
+    .siteFooterMeta {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.875rem;
+        font-weight: 450;
+        line-height: 1.4;
+    }
+
+    .siteFooterMeta a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .siteFooterMeta a:first-child {
+        color: var(--ink);
+        font-weight: 560;
+    }
 
     .projectDialog {
         width: 100%;
@@ -1414,7 +1595,6 @@
         font-size: 0.89rem;
         line-height: 1.48;
     }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1426,6 +1606,8 @@
     .columnMenu,
     .columnMenu .columnMenuItem,
     .columnMenu[data-open='true'] .columnMenuItem,
+    .columnMenuFooter,
+    .columnMenu[data-open='true'] .columnMenuFooter,
     .introScrollCta,
     .farewellAction { transition: none; }
 }

@@ -849,8 +849,9 @@
 @media (max-width: 800px) {
     .articleShell {
         --mobile-edge-x: clamp(1.25rem, 5.6vw, 1.75rem);
-        --mobile-content-end: clamp(3rem, 12vw, 4.25rem);
-        --mobile-controls-right: 0.4rem;
+        --mobile-content-end: var(--mobile-edge-x);
+        --mobile-controls-right: 0px;
+        --mobile-bar: calc(env(safe-area-inset-top) + 3.75rem);
         --sidebar-pad-x: var(--mobile-edge-x);
         --sidebar-width: 100%;
         --article-content-pad-x: var(--mobile-edge-x);
@@ -859,35 +860,33 @@
         --header-scrim-blur: 0;
     }
 
+    /* The page's title, standing under the field and over the start of the page. */
     .mobileArticleIntro {
         position: relative;
         z-index: 1;
         display: flex;
-        min-height: 100svh;
+        min-height: 78svh;
         flex-direction: column;
-        padding:
-            calc(var(--header-scrim-fade) + env(safe-area-inset-top) + 0.5rem)
-            var(--mobile-edge-x)
-            4rem;
+        padding: calc(var(--mobile-bar) + 2rem) var(--mobile-edge-x) 3rem;
         border-bottom: 1px solid var(--line);
     }
 
     .articleDetails { margin-top: auto; }
 
-    /* The card's details, in the same grouped blocks, after the last line of the page. */
+    /* The card's details, in the same grouped blocks, then the site's footer, after the last line of the page. */
     .mobileArticleEnd {
         position: relative;
         z-index: 1;
         display: block;
-        padding: 3rem var(--mobile-edge-x) calc(5rem + env(safe-area-inset-bottom));
+        padding: 3rem var(--mobile-edge-x) 0;
         border-top: 1px solid var(--line);
     }
 
     .mobileArticleTitle {
         display: block;
-        max-width: 12ch;
-        font-size: clamp(3.6rem, 17vw, 5.6rem);
-        line-height: 0.9;
+        max-width: none;
+        font-size: clamp(2.75rem, 12.5vw, 4.25rem);
+        line-height: 0.96;
     }
 
     .mobileCaseStudyMark {
@@ -903,7 +902,7 @@
     .sidebarDescription {
         display: block;
         max-width: 34rem;
-        margin: 2rem 0 0;
+        margin: 1.5rem 0 0;
         color: var(--ink-soft);
         font-size: 1.125rem;
         letter-spacing: -0.015em;
@@ -919,7 +918,7 @@
     .articleHero { display: none; }
 
     .articleBody {
-        padding: 5.5rem var(--mobile-content-end) 8rem var(--mobile-edge-x);
+        padding: 4rem var(--mobile-content-end) 6rem var(--mobile-edge-x);
     }
 
     .prose {

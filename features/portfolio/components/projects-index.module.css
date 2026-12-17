@@ -25,5 +25,8 @@
     .hero h1 { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .hero > p { display: none; }
     .constellation { flex: none; }
-    .grid { gap: .4rem; }
+    /* Icons at a size a thumb can hit: five to a row, and only two rows of the empty slots. */
+    .grid { gap: .75rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .grid > :nth-child(n + 11) { display: none; }
+    .mark, .empty { border-radius: 22.5%; }
 }

@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
     BUILD_BAND,
+    FLOWER_CENTER,
+    FLOWER_SPAN,
     FRONT_JAG,
+    UPRIGHT_SCENE_SHARE,
     coverCrop,
+    sceneLayout,
     frontOffsets,
     glyphForTone,
     inkColor,
@@ -32,6 +36,33 @@ describe('coverCrop', () => {
         expect(crop.sh).toBe(941);
         expect(crop.sw / crop.sh).toBeCloseTo(600 / 800);
         expect(crop.sx).toBeCloseTo((1672 - crop.sw) * 0.75);
+    });
+});
+
+describe('sceneLayout', () => {
+    it('covers a wide view, as before', () => {
+        const layout = sceneLayout(1280, 720, 1440, 900, false, 0.75);
+        expect(layout).toMatchObject({ dx: 0, dy: 0, dw: 1440, dh: 900 });
+        expect(layout.crop).toEqual(coverCrop(1280, 720, 1440, 900, 0.75));
+    });
+
+    it('stands the flower on the foot of an upright phone, as wide as the view', () => {
+        const layout = sceneLayout(1280, 720, 375, 812, true);
+        expect(layout.dw).toBe(375);
+        expect(layout.dy + layout.dh).toBeCloseTo(812);
+        expect(layout.crop.sw).toBeCloseTo(1280 * FLOWER_SPAN);
+        expect(layout.crop.sh).toBe(720);
+        expect(layout.crop.sx + layout.crop.sw / 2).toBeCloseTo(1280 * FLOWER_CENTER);
+        expect(layout.dw / layout.dh).toBeCloseTo(layout.crop.sw / layout.crop.sh);
+    });
+
+    it('caps the scene on a tall tablet and widens the cut to keep the view covered', () => {
+        const layout = sceneLayout(1280, 720, 768, 1024, true);
+        expect(layout.dh).toBeCloseTo(1024 * UPRIGHT_SCENE_SHARE);
+        expect(layout.dw).toBe(768);
+        expect(layout.crop.sw).toBeGreaterThan(1280 * FLOWER_SPAN);
+        expect(layout.crop.sx).toBeGreaterThanOrEqual(0);
+        expect(layout.crop.sx + layout.crop.sw).toBeLessThanOrEqual(1280);
     });
 });
 

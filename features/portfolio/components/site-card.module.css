@@ -510,6 +510,11 @@ button.themeToggle {
  * the top, with the menu dropping down below it, and the footer along the
  * bottom. The details move to the end of the page.
  */
+/*
+ * Phone: the card gives way to the same slim toolbar as the home (back,
+ * wordmark, menu) on a wash of paper. Its details close the page instead
+ * (the pages' mobile end), and its footer goes into the menu and the page's foot.
+ */
 @media (max-width: 800px) {
     .card {
         top: 0;
@@ -523,16 +528,21 @@ button.themeToggle {
         transition: none;
     }
 
-    /* The frosted bar is its own layer, so the menu below can frost what is behind it too. */
     .card::before {
         position: absolute;
         z-index: -1;
-        inset: 0;
-        border-bottom: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
-        background: color-mix(in srgb, var(--paper) 86%, transparent);
+        top: 0;
+        right: 0;
+        left: 0;
+        height: calc(100% + 1.5rem);
+        background: linear-gradient(
+            to bottom,
+            var(--paper) 0,
+            var(--paper) calc(100% - 1.5rem),
+            color-mix(in srgb, var(--paper) 0%, transparent) 100%
+        );
         content: '';
-        -webkit-backdrop-filter: blur(14px) saturate(1.15);
-        backdrop-filter: blur(14px) saturate(1.15);
+        pointer-events: none;
     }
 
     .card[data-menu-open='true'] {
@@ -542,48 +552,50 @@ button.themeToggle {
 
     .header {
         --toolbar-button: 2.75rem;
+        height: var(--mobile-bar);
+        grid-template-columns: auto minmax(0, 1fr) auto;
         padding:
-            max(0.625rem, env(safe-area-inset-top))
-            0.75rem
-            0.5rem;
+            env(safe-area-inset-top)
+            max(0.5rem, env(safe-area-inset-right))
+            0
+            max(0.5rem, env(safe-area-inset-left));
     }
+
+    /* Back, wordmark and menu sit on one row, as three cells of the toolbar. */
+    .leading { display: contents; }
+
+    .backButton.backButton {
+        grid-column: 1;
+        grid-row: 1;
+        margin-right: 0.25rem;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .leading > :last-child {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .brand {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: start;
+        width: 6.5rem;
+    }
+
+    .card[data-menu-open='true'] .brand { margin-left: calc(var(--mobile-edge-x) - 0.5rem); }
 
     .top {
         position: absolute;
+        z-index: 1;
         top: 100%;
         right: 0;
         left: 0;
     }
 
-    .body { display: none; }
-
-    .footer {
-        top: auto;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        width: auto;
-        height: auto;
-        padding:
-            0.5rem
-            max(0.75rem, env(safe-area-inset-right))
-            max(0.5rem, env(safe-area-inset-bottom))
-            max(var(--mobile-edge-x), env(safe-area-inset-left));
-        border: 0;
-        border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
-        border-radius: 0;
-        background: color-mix(in srgb, var(--paper) 86%, transparent);
-        -webkit-backdrop-filter: blur(14px) saturate(1.15);
-        backdrop-filter: blur(14px) saturate(1.15);
-        transition: background-color 220ms ease;
-    }
-
-    .footer[data-menu-open='true'] {
-        top: auto;
-        width: auto;
-    }
-
-    button.themeToggle { top: max(0.625rem, env(safe-area-inset-top)); }
+    .body,
+    .footer { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

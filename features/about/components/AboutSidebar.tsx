@@ -1,5 +1,7 @@
 'use client';
 
+import { SiteFooter } from '@/features/portfolio/components/SiteFooter';
+import { getAboutPath } from '../lib/paths';
 import Image from 'next/image';
 import articleStyles from '@/features/articles/components/article.module.css';
 import { CardLinks, CardProfile, CardStack, SiteCard } from '@/features/portfolio/components/SiteCard';
@@ -36,6 +38,7 @@ export function AboutEnd(props: AboutSidebarProps) {
     return (
         <footer className={articleStyles.mobileArticleEnd}>
             <AboutDetails {...props} />
+            <SiteFooter contactAction={props.copy.contactAction} aboutHref={getAboutPath(props.locale === 'en' ? 'en' : 'es')} />
         </footer>
     );
 }

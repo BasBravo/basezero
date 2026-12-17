@@ -43,6 +43,45 @@ export function coverCrop(
     return { sx: (imageWidth - sw) * clamp01(focusX), sy: 0, sw, sh: imageHeight };
 }
 
+/** Share of the video's width the flower fills once it is in full bloom. */
+export const FLOWER_SPAN = 0.47;
+/** Where the flower's stem stands across the video, 0 at the left edge and 1 at the right. */
+export const FLOWER_CENTER = 0.655;
+/** On a phone held upright the scene takes at most this share of the view's height. */
+export const UPRIGHT_SCENE_SHARE = 0.6;
+
+/** Where the video is cut from and where it lands in the view, in CSS pixels. */
+export type SceneLayout = { crop: Crop; dx: number; dy: number; dw: number; dh: number };
+
+/**
+ * How the video sits in the view. Wide views are covered, as on desktop. On a
+ * phone held upright a cover crop would keep only a sliver of the flower, so
+ * the scene becomes a band as wide as the view, cut close around the flower
+ * and standing on the foot of the view, where the flower grows up from.
+ */
+export function sceneLayout(
+    videoWidth: number,
+    videoHeight: number,
+    viewWidth: number,
+    viewHeight: number,
+    upright: boolean,
+    focusX = 0.5,
+    focusY = 0.5,
+): SceneLayout {
+    if (!upright) {
+        return { crop: coverCrop(videoWidth, videoHeight, viewWidth, viewHeight, focusX, focusY), dx: 0, dy: 0, dw: viewWidth, dh: viewHeight };
+    }
+    const dh = Math.min((viewWidth * videoHeight) / (videoWidth * FLOWER_SPAN), viewHeight * UPRIGHT_SCENE_SHARE);
+    let sw = (viewWidth * videoHeight) / dh;
+    let dw = viewWidth;
+    if (sw >= videoWidth) {
+        sw = videoWidth;
+        dw = (dh * videoWidth) / videoHeight;
+    }
+    const sx = Math.min(Math.max(videoWidth * FLOWER_CENTER - sw / 2, 0), videoWidth - sw);
+    return { crop: { sx, sy: 0, sw, sh: videoHeight }, dx: (viewWidth - dw) / 2, dy: viewHeight - dh, dw, dh };
+}
+
 /** Per-column jitter (0..FRONT_JAG) so the front rises like uneven grass, not a ruler line. */
 export function frontOffsets(columns: number): Float32Array {
     const offsets = new Float32Array(columns);
