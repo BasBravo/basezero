@@ -1,10 +1,8 @@
 import { PortfolioScrollbar } from '@/features/portfolio/components/PortfolioScrollbar';
 import type { FigureCopy } from '../figures/ArticleFigure';
-import { getArticlesPath } from '../lib/paths';
 import { ArticleProse } from './ArticleProse';
 import type { Article, ArticleSummary } from '../types';
 import { ArticleEnd, ArticleSidebar } from './ArticleSidebar';
-import { ArticleTitleBreadcrumb } from './ArticleTitleBreadcrumb';
 import styles from './article.module.css';
 
 function formatArticleDate(date: string) {
@@ -75,12 +73,6 @@ export function ArticlePage({
                 copy={copy}
             />
 
-            <ArticleTitleBreadcrumb
-                title={article.title}
-                sectionLabel={copy.menuArticles}
-                sectionHref={getArticlesPath(article.locale)}
-                targetId="article-title"
-            />
 
             <main id="article-content" className={styles.articleMain}>
                 <article>

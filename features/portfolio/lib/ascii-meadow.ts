@@ -148,7 +148,7 @@ export function inkColor(
 /** Reach of the cursor's push over the field, in pixels. */
 export const PUSH_RADIUS = 72;
 /** Furthest a glyph moves aside, in pixels: about one glyph's width. */
-export const PUSH_DISTANCE = 6;
+export const PUSH_DISTANCE = 12;
 /** Within this the push eases in, so the glyph right under the cursor does not flip sides as it crosses. */
 const PUSH_CORE = 7;
 
@@ -183,4 +183,25 @@ export function fadeFor(depth: number, noise: number, step: number): number {
     const dropsAt = 0.6 * noise + 0.4 * step;
     if (through >= dropsAt) return 0;
     return 1 - 0.6 * through;
+}
+
+/** From the click that leaves a page, how long the field takes to break up into scrambling glyphs, in milliseconds. */
+export const ENCODE_MS = 420;
+/** From the new page's arrival, how long its field takes to settle, in milliseconds. */
+export const SETTLE_MS = 1200;
+/** However late a glyph started, it scrambles at least this long before it settles, in milliseconds. */
+export const MIN_SCRAMBLE_MS = 220;
+
+/**
+ * When a glyph of the field starts to scramble, as a share of `ENCODE_MS`
+ * from the click, and when it settles into the new page, as a share of
+ * `SETTLE_MS` from the page's arrival. Both run roughly from the top of the
+ * view down, each glyph at its own moment, set by its `noise` (0..1).
+ */
+export function decodeTimesFor(depth: number, noise: number): { start: number; settle: number } {
+    const down = Math.min(1, Math.max(0, depth));
+    return {
+        start: 0.6 * noise + 0.4 * down,
+        settle: 0.15 + 0.85 * (0.6 * noise + 0.4 * down),
+    };
 }

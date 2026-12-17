@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { SCRAMBLE_GLYPHS, createRandom } from '../lib/ascii-field';
 import {
     BUILD_BAND,
@@ -11,7 +11,11 @@ import {
     inkColor,
     luminance,
     revealedRows,
+    ENCODE_MS,
+    MIN_SCRAMBLE_MS,
+    SETTLE_MS,
     PUSH_RADIUS,
+    decodeTimesFor,
     fadeFor,
     pushFor,
     toneFor,
@@ -63,6 +67,59 @@ const SPRING_REST = 0.03;
 /** Offsets smaller than this are drawn in place; there is nothing to see. */
 const SPRING_VISIBLE = 0.15;
 
+/** Chance that a scrambling glyph changes on each frame of a page transition. */
+const DECODE_CHURN = 0.3;
+/** How strongly the decoding glyphs show, at their faintest and strongest: well above the resting grid. */
+const DECODE_ALPHA_MIN = 0.1;
+const DECODE_ALPHA_MAX = 0.3;
+
+/**
+ * The last frame of the field the visitor just left. The page's JavaScript
+ * survives a navigation within the site but not a full load, so a field that
+ * finds a frame here arrived from another page: it starts from that very
+ * frame and decodes it, glyph by glyph, into its own. A field leaves its
+ * frame only once it has drawn on its own, so a remount in development does
+ * not count as a visit.
+ */
+let leftFrame: { frame: HTMLCanvasElement; at: number } | null = null;
+/** A frame older than this was left by a page that was not followed by another field; it is let go. */
+const LEFT_FRAME_MS = 3000;
+
+/**
+ * When the visitor set off for another page: a click on a link to it, or the
+ * history moving back or forward. The field starts breaking up right then,
+ * while the next page loads, rather than once it has arrived.
+ */
+let leavingAt = 0;
+const leaveListeners = new Set<() => void>();
+/** The page the fields on screen belong to, to tell a move to another page from a jump within this one. */
+let shownPath = '';
+let watchingLeaves = false;
+
+function beginLeaving() {
+    if (leavingAt && performance.now() - leavingAt < LEFT_FRAME_MS) return;
+    leavingAt = performance.now();
+    for (const listener of leaveListeners) listener();
+}
+
+/** Listens, once for the whole visit, for the visitor setting off to another page of the site. */
+function watchLeaves() {
+    if (watchingLeaves) return;
+    watchingLeaves = true;
+    document.addEventListener('click', event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
+        if (!(anchor instanceof HTMLAnchorElement)) return;
+        if ((anchor.target && anchor.target !== '_self') || anchor.hasAttribute('download')) return;
+        const url = new URL(anchor.href, window.location.href);
+        if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
+        beginLeaving();
+    }, true);
+    window.addEventListener('popstate', () => {
+        if (window.location.pathname !== shownPath) beginLeaving();
+    });
+}
+
 /** Columns that step out of the inner pages' fade together, so its edge breaks up in steps. */
 const FADE_STEP_COLUMNS = 4;
 
@@ -96,7 +153,8 @@ export function AsciiField({ mode = 'bloom', className }: { mode?: 'bloom' | 'am
     const fieldRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
-    useEffect(() => {
+    // A layout effect, so a page arriving from another one draws its first frame before it paints.
+    useLayoutEffect(() => {
         const field = fieldRef.current;
         const canvas = canvasRef.current;
         const context = canvas?.getContext('2d');
@@ -170,6 +228,35 @@ export function AsciiField({ mode = 'bloom', className }: { mode?: 'bloom' | 'am
         let moving = new Set<number>();
         /** Whether any glyph is still on its way, so a resting cursor lets the field drop back to its usual rate. */
         let springBusy = false;
+        /*
+         * The page transition. Each cell shows the frame the field had when
+         * the visitor set off, then a scrambling glyph, then the new field (its
+         * `decodePhase`, 0 to 2). It starts to scramble at its own moment after
+         * `encodeAt`, the click, and settles at its own moment after
+         * `arrivalAt`, when the new page is on screen; on the page being left
+         * that is never. The old frame and the scrambling glyphs live on their
+         * own layers, and a mask hides the field under every unsettled cell.
+         */
+        const arrival = leftFrame;
+        const arrivalLeavingAt = leavingAt;
+        const arrivedFrom = !reducedMotion && arrival && performance.now() - arrival.at < LEFT_FRAME_MS
+            ? arrival.frame
+            : null;
+        leftFrame = null;
+        let decodeFrom = arrivedFrom;
+        let decoding = arrivedFrom !== null;
+        let encodeAt = decoding && leavingAt && performance.now() - leavingAt < LEFT_FRAME_MS ? leavingAt : 0;
+        let arrivalAt = 0;
+        leavingAt = 0;
+        let decodePhase: Uint8Array = new Uint8Array(0);
+        let decodeStarts: Float32Array = new Float32Array(0);
+        let decodeSettles: Float32Array = new Float32Array(0);
+        let decodeSettled = 0;
+        let oldLayer: HTMLCanvasElement | null = null;
+        let decodeLayer: HTMLCanvasElement | null = null;
+        let decodeMask: HTMLCanvasElement | null = null;
+        /** Frames drawn by the animation loop, rather than at once on arrival. */
+        let framesDrawn = 0;
         let pointer: { x: number; y: number; target: Element | null } | null = null;
         /** Whether the pointer sits over the open field; checked again only when it or the page moves. */
         let pointerOnField = false;
@@ -317,6 +404,7 @@ export function AsciiField({ mode = 'bloom', className }: { mode?: 'bloom' | 'am
             readColors();
             buildAmbient();
             buildScene();
+            if (decoding) startDecode();
             requestFrame();
         }
 
@@ -340,8 +428,8 @@ export function AsciiField({ mode = 'bloom', className }: { mode?: 'bloom' | 'am
         }
 
         function render() {
-            // The scroll easing keeps its pace when the field draws faster under the cursor.
-            const pace = pushActive() ? PUSH_FRAME_MS / FRAME_MS : 1;
+            // The scroll easing keeps its pace when the field draws faster.
+            const pace = fastFrames() ? PUSH_FRAME_MS / FRAME_MS : 1;
             const ease = 1 - (1 - PROGRESS_EASE) ** pace;
             progress += (targetProgress - progress) * (reducedMotion ? 1 : ease);
             if (Math.abs(targetProgress - progress) < 0.0005) progress = targetProgress;
@@ -440,11 +528,114 @@ export function AsciiField({ mode = 'bloom', className }: { mode?: 'bloom' | 'am
                 }
             }
             drawPushed();
+            drawDecode();
             context!.globalAlpha = 1;
         }
 
-        function pushActive() {
-            return springBusy;
+        /** The field draws at full rate while glyphs move aside or the page decodes. */
+        function fastFrames() {
+            return springBusy || decoding;
+        }
+
+        /** Lays the old page's frame over the view, with each glyph's moments to scramble and to settle. */
+        function startDecode() {
+            const cells = columns * rows;
+            oldLayer ??= document.createElement('canvas');
+            decodeLayer ??= document.createElement('canvas');
+            decodeMask ??= document.createElement('canvas');
+            const old = oldLayer.getContext('2d');
+            const layer = decodeLayer.getContext('2d');
+            const mask = decodeMask.getContext('2d');
+            if (!old || !layer || !mask || !decodeFrom || cells === 0) {
+                decoding = false;
+                return;
+            }
+            for (const target of [oldLayer, decodeLayer, decodeMask]) {
+                target.width = canvas!.width;
+                target.height = canvas!.height;
+            }
+            old.drawImage(decodeFrom, 0, 0, oldLayer.width, oldLayer.height);
+            prepareContext(old);
+            prepareContext(layer);
+            layer.fillStyle = ink;
+            prepareContext(mask);
+            mask.fillStyle = '#000';
+            mask.fillRect(0, 0, width, height);
+
+            decodePhase = new Uint8Array(cells);
+            decodeStarts = new Float32Array(cells);
+            decodeSettles = new Float32Array(cells);
+            for (let cell = 0; cell < cells; cell += 1) {
+                const depth = (Math.floor(cell / columns) + 0.5) * LINE_HEIGHT / height;
+                const times = decodeTimesFor(depth, random());
+                decodeStarts[cell] = times.start;
+                decodeSettles[cell] = times.settle;
+            }
+            decodeSettled = 0;
+        }
+
+        function paintDecodeCell(layer: CanvasRenderingContext2D, cell: number) {
+            const x = (cell % columns) * cellWidth;
+            const y = Math.floor(cell / columns) * LINE_HEIGHT;
+            layer.clearRect(x, y, cellWidth, LINE_HEIGHT);
+            layer.globalAlpha = DECODE_ALPHA_MIN + (DECODE_ALPHA_MAX - DECODE_ALPHA_MIN) * random();
+            layer.fillText(glyph(), x, y + 1);
+        }
+
+        /**
+         * The page transition: the old page's field breaks up glyph by glyph
+         * into hard scrambling, as if the view were being decoded, and each
+         * glyph then settles into the field of the new page.
+         */
+        function drawDecode() {
+            if (!decoding || !oldLayer || !decodeLayer || !decodeMask) return;
+            const old = oldLayer.getContext('2d')!;
+            const layer = decodeLayer.getContext('2d')!;
+            const mask = decodeMask.getContext('2d')!;
+            const now = performance.now();
+            if (!encodeAt) encodeAt = now;
+            if (!arrivalAt) arrivalAt = now;
+            // Still on the page being left and no other page came: the field decodes back into itself.
+            if (arrivalAt === Infinity && now - encodeAt > LEFT_FRAME_MS) arrivalAt = now;
+
+            for (let cell = 0; cell < decodePhase.length; cell += 1) {
+                const phase = decodePhase[cell];
+                if (phase === 2) continue;
+                const x = (cell % columns) * cellWidth;
+                const y = Math.floor(cell / columns) * LINE_HEIGHT;
+                const startAt = encodeAt + decodeStarts[cell] * ENCODE_MS;
+                if (phase === 0) {
+                    if (now < startAt) continue;
+                    old.clearRect(x, y, cellWidth, LINE_HEIGHT);
+                    decodePhase[cell] = 1;
+                    paintDecodeCell(layer, cell);
+                } else if (now >= Math.max(arrivalAt + decodeSettles[cell] * SETTLE_MS, startAt + MIN_SCRAMBLE_MS)) {
+                    layer.clearRect(x, y, cellWidth, LINE_HEIGHT);
+                    mask.clearRect(x, y, cellWidth, LINE_HEIGHT);
+                    decodePhase[cell] = 2;
+                    decodeSettled += 1;
+                } else if (random() < DECODE_CHURN) {
+                    paintDecodeCell(layer, cell);
+                }
+            }
+            if (decodeSettled >= decodePhase.length) {
+                decoding = false;
+                decodeFrom = null;
+                oldLayer = null;
+                decodeLayer = null;
+                decodeMask = null;
+                return;
+            }
+
+            context!.save();
+            context!.setTransform(1, 0, 0, 1, 0, 0);
+            context!.globalAlpha = 1;
+            context!.globalCompositeOperation = 'destination-out';
+            context!.drawImage(decodeMask, 0, 0);
+            context!.globalCompositeOperation = 'source-over';
+            context!.drawImage(oldLayer, 0, 0);
+            context!.drawImage(decodeLayer, 0, 0);
+            context!.restore();
         }
 
         /** Whether the pointer is over the open field rather than a card, a control or the text. */
@@ -594,10 +785,11 @@ export function AsciiField({ mode = 'bloom', className }: { mode?: 'bloom' | 'am
         function tick(now: number) {
             frame = 0;
             if (disposed || document.hidden) return;
-            const interval = pushActive() ? PUSH_FRAME_MS : FRAME_MS;
+            const interval = fastFrames() ? PUSH_FRAME_MS : FRAME_MS;
             if (now - lastFrame >= interval - 1) {
                 lastFrame = now;
                 render();
+                framesDrawn += 1;
             }
             if (!reducedMotion) frame = window.requestAnimationFrame(tick);
         }
@@ -658,6 +850,28 @@ export function AsciiField({ mode = 'bloom', className }: { mode?: 'bloom' | 'am
         resize();
         readProgress();
         progress = targetProgress;
+        // Arriving from another page, the first frame is drawn before the page paints, so the old field never blinks out.
+        if (decoding) render();
+
+        /** The visitor set off for another page: the field breaks up now, while it loads. */
+        function handleLeave() {
+            if (reducedMotion || disposed) return;
+            arrivalAt = Infinity;
+            encodeAt = leavingAt;
+            if (decoding) return;
+            const frame = document.createElement('canvas');
+            frame.width = canvas!.width;
+            frame.height = canvas!.height;
+            frame.getContext('2d')?.drawImage(canvas!, 0, 0);
+            decodeFrom = frame;
+            decoding = true;
+            startDecode();
+            requestFrame();
+        }
+
+        shownPath = window.location.pathname;
+        watchLeaves();
+        leaveListeners.add(handleLeave);
         window.addEventListener('resize', resize, { passive: true });
         // Elsewhere the scroll only moves what covers the field, so the cursor's place on it is checked again.
         window.addEventListener('scroll', readProgress, { passive: true });
@@ -667,6 +881,20 @@ export function AsciiField({ mode = 'bloom', className }: { mode?: 'bloom' | 'am
 
         return () => {
             disposed = true;
+            leaveListeners.delete(handleLeave);
+            // A field remounted before it ever drew (as in development) hands its arrival back to the next one.
+            if (framesDrawn === 0 && arrival) {
+                leftFrame = arrival;
+                leavingAt = arrivalLeavingAt;
+            }
+            // Leave this frame for the next page's field to decode from.
+            if (framesDrawn > 0 && canvas.width > 0 && canvas.height > 0) {
+                const kept = document.createElement('canvas');
+                kept.width = canvas.width;
+                kept.height = canvas.height;
+                kept.getContext('2d')?.drawImage(canvas, 0, 0);
+                leftFrame = { frame: kept, at: performance.now() };
+            }
             video.removeEventListener('loadedmetadata', handleMetadata);
             video.removeEventListener('loadeddata', handleVideoReady);
             video.removeEventListener('seeked', handleSeeked);

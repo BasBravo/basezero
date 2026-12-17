@@ -496,6 +496,46 @@
     stroke-width: 2;
 }
 
+/*
+ * The trailing arrow waits out of sight and slides in from where it points
+ * away from as the pointer arrives; the capsule widens to make room. On touch
+ * screens, with no hover, it stays shown.
+ */
+@media (hover: hover) and (pointer: fine) {
+    :is(.contactAction, .aboutMeLink, .introScrollCta) > svg:last-child {
+        --arrow-from: -0.3rem, 0.3rem;
+        flex: none;
+        width: 0;
+        margin-left: -0.35rem;
+        opacity: 0;
+        transform: translate3d(var(--arrow-from), 0);
+        transition:
+            width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+            margin-left 300ms cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 160ms ease,
+            transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    :is(.contactAction, .aboutMeLink, .introScrollCta) > svg:global(.lucide-arrow-right):last-child { --arrow-from: -0.4rem, 0; }
+    :is(.contactAction, .aboutMeLink, .introScrollCta) > svg:global(.lucide-arrow-down):last-child { --arrow-from: 0, -0.4rem; }
+
+    :is(.contactAction, .aboutMeLink, .introScrollCta):is(:hover, :focus-visible) > svg:last-child {
+        width: 1rem;
+        margin-left: 0;
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition:
+            width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+            margin-left 360ms cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 240ms ease 80ms,
+            transform 460ms cubic-bezier(0.34, 1.4, 0.64, 1) 40ms;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.contactAction, .aboutMeLink, .introScrollCta) > svg:last-child { transition: opacity 160ms ease; }
+}
+
 .scrollbar {
     position: fixed;
     z-index: 70;
@@ -1388,4 +1428,69 @@
     .columnMenu[data-open='true'] .columnMenuItem,
     .introScrollCta,
     .farewellAction { transition: none; }
+}
+
+/*
+ * The card tucked away: on desktop the whole card block slides left until only
+ * its collapse button is left in view, and its contents fade out of the strip
+ * that remains. The shift is one animated length the layers all follow.
+ */
+.collapseToggle {
+    grid-column: 3;
+    justify-self: end;
+}
+
+.collapseToggle svg { width: 1.15rem; height: 1.15rem; stroke-width: 1.75; }
+
+.collapseIcon { animation: collapse-icon-in 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes collapse-icon-in {
+    from { opacity: 0; transform: scale(0.6); }
+}
+
+.siteShell[data-menu-open='true'] .collapseToggle {
+    opacity: 0;
+    pointer-events: none;
+}
+
+@media (max-width: 800px) {
+    .collapseToggle { display: none; }
+}
+
+@media (min-width: 801px) {
+    .siteShell {
+        transition: background-color 220ms ease, color 220ms ease, --card-shift var(--morph);
+    }
+
+    :global(html[data-card-collapsed]) .siteShell {
+        --card-shift: calc(4rem - var(--panel-gap) - var(--panel-width));
+    }
+
+    :is(.panel, .processOverlay, .sidebar, .workSection, .scrollbar) { translate: var(--card-shift) 0; }
+
+    /* The scrollbar starts below the toolbar, clear of the collapse button. */
+    .scrollbar { top: calc(var(--panel-gap) + 3.5rem); }
+
+    :global(html[data-card-collapsed]) :is(.processOverlay, .workSection, .scrollbar) {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 160ms ease;
+    }
+
+    .sidebarBottom { transition: background-color 220ms ease, border-color 220ms ease, opacity 260ms ease 220ms; }
+
+    :global(html[data-card-collapsed]) .sidebarBottom {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 160ms ease;
+    }
+
+    :global(html[data-card-collapsed]) .introScrollCta[data-visible='true'] {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+@media (min-width: 801px) and (prefers-reduced-motion: reduce) {
+    .siteShell { transition: background-color 220ms ease, color 220ms ease; }
 }

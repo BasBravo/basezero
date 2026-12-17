@@ -4,11 +4,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Moon, Sun } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChevronRight, Moon, Sun } from 'lucide-react';
 import { getAboutPath } from '@/features/about/lib/paths';
 import { getArticlesPath } from '@/features/articles/lib/paths';
 import { CONTACT_EMAIL } from '../lib/contact';
 import { AsciiField } from './AsciiField';
+import { CardCollapseToggle } from './CardCollapse';
 import { lastPage, markLeaving } from '../lib/navigation';
 import { ColumnMenuPanel, ColumnMenuToggle, type ColumnMenuItem } from './ColumnMenu';
 import portfolioStyles from './portfolio.module.css';
@@ -84,6 +85,44 @@ function useMorphFromHome(elements: Array<RefObject<HTMLElement | null>>) {
     }, []);
 }
 
+/** How far down the page the field has faded to its faintest, as a share of the window's height. */
+const FIELD_FADE_SPAN = 0.6;
+/** The field's opacity once the page is scrolled that far. */
+const FIELD_FADE_FLOOR = 0.2;
+
+/**
+ * The ASCII field dims as the visitor reads down the page, so it sits behind
+ * the text almost unseen; it is back to full strength at the top.
+ */
+function useFieldFade(ref: RefObject<HTMLElement | null>) {
+    useLayoutEffect(() => {
+        const node = ref.current;
+        if (!node) return;
+        let frame = 0;
+
+        function update() {
+            frame = 0;
+            const through = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * FIELD_FADE_SPAN)));
+            // Eased out, so it dims quickly at first and settles gently at the floor.
+            const eased = 1 - (1 - through) ** 2;
+            node!.style.opacity = String(1 - (1 - FIELD_FADE_FLOOR) * eased);
+        }
+
+        function schedule() {
+            if (!frame) frame = window.requestAnimationFrame(update);
+        }
+
+        update();
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule, { passive: true });
+        return () => {
+            if (frame) window.cancelAnimationFrame(frame);
+            window.removeEventListener('scroll', schedule);
+            window.removeEventListener('resize', schedule);
+        };
+    }, [ref]);
+}
+
 /** Back to the page the visitor came from on this site, or else up to the page's parent. */
 function useBack(fallbackHref: string) {
     const router = useRouter();
@@ -114,7 +153,9 @@ export function SiteCard({
     const [menuOpen, setMenuOpen] = useState(false);
     const cardRef = useRef<HTMLElement>(null);
     const footerRef = useRef<HTMLDivElement>(null);
+    const fieldRef = useRef<HTMLDivElement>(null);
     useMorphFromHome([cardRef, footerRef]);
+    useFieldFade(fieldRef);
     const goBack = useBack(backHref);
     const localeRoot = `/${locale}`;
     const aboutPath = getAboutPath(locale === 'en' ? 'en' : 'es');
@@ -130,7 +171,9 @@ export function SiteCard({
 
     return (
         <>
-            <AsciiField mode="ambient" className={styles.field} />
+            <div ref={fieldRef} className={styles.fieldFade}>
+                <AsciiField mode="ambient" className={styles.field} />
+            </div>
 
             <button
                 className={`${portfolioStyles.themeToggle} ${styles.themeToggle}`}
@@ -171,6 +214,7 @@ export function SiteCard({
                     <Link href={localeRoot} className={styles.brand} aria-label={copy.homeLabel}>
                         <Image src="/logotipo.svg" alt="" width={519} height={92} priority />
                     </Link>
+                    <CardCollapseToggle className={styles.collapse} inert={menuOpen} />
                 </header>
 
                 <div className={styles.top}>
@@ -256,20 +300,6 @@ export function CardLinks({ label, links, empty, nav = false }: { label?: string
                 </ul>
             ) : empty ? <p className={styles.empty}>{empty}</p> : null}
         </Wrapper>
-    );
-}
-
-/** Ways back, as tinted capsules with a leading chevron. */
-export function CardBackLinks({ links }: { links: Array<{ href: string; label: string }> }) {
-    return (
-        <div className={styles.actions}>
-            {links.map(link => (
-                <Link key={link.href} className={`${portfolioStyles.aboutMeLink} ${styles.back}`} href={link.href}>
-                    <ChevronLeft aria-hidden="true" />
-                    <span>{link.label}</span>
-                </Link>
-            ))}
-        </div>
     );
 }
 

@@ -5,7 +5,6 @@ import { Icon } from '@/components/ui/icon';
 import { getPortfolioProjects } from '@/content/portfolio-projects';
 import { projectMarks } from '@/content/project-marks';
 import { ArticlesIndexEnd, ArticlesIndexSidebar } from '@/features/articles/components/ArticlesIndexSidebar';
-import { ArticleTitleBreadcrumb } from '@/features/articles/components/ArticleTitleBreadcrumb';
 import type { ArticlesIndexCopy } from '@/features/articles/components/ArticlesIndexPage';
 import styles from '@/features/articles/components/article.module.css';
 import listStyles from '@/features/articles/components/articles-index.module.css';
@@ -42,7 +41,6 @@ export async function ProjectsIndexRoute({ locale }: { locale: string }) {
             <a href="#projects-content" className={styles.skipLink}>{copy.skip}</a>
             <div className={styles.articleScroll}><PortfolioScrollbar label={copy.scrollbar} /></div>
             <ArticlesIndexSidebar locale={locale} copy={copy} count={count} latest="" />
-            <ArticleTitleBreadcrumb title={title} sectionLabel={copy.studio} sectionHref={`/${locale}`} targetId="projects-title" />
             <main id="projects-content" className={styles.articleMain}>
                 <section>
                     <header className={`${styles.articleHero} ${projectStyles.hero}`}>

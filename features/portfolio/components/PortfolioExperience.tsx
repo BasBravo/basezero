@@ -11,6 +11,7 @@ import { AppGrid } from './AppGrid';
 import { AsciiField } from './AsciiField';
 import { CONTACT_EMAIL } from '../lib/contact';
 import { markLeaving } from '../lib/navigation';
+import { CardCollapseToggle } from './CardCollapse';
 import { ColumnMenuPanel, ColumnMenuToggle, type ColumnMenuItem } from './ColumnMenu';
 import { FadeInTitle } from './FadeInTitle';
 import { GrowthNarrative } from './GrowthNarrative';
@@ -214,6 +215,7 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
                             priority
                         />
                     </a>
+                    <CardCollapseToggle inert={menuOpen} />
                 </header>
                 <div className={styles.sidebarTop}>
                     <ColumnMenuPanel

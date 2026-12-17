@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { projectMarks } from '@/content/project-marks';
 import styles from '@/features/articles/components/article.module.css';
 import { AppGrid } from '@/features/portfolio/components/AppGrid';
-import { CardBackLinks, CardIdentity, CardStack, CardTags, SiteCard } from '@/features/portfolio/components/SiteCard';
+import { CardIdentity, CardStack, CardTags, SiteCard } from '@/features/portfolio/components/SiteCard';
 import cardStyles from '@/features/portfolio/components/site-card.module.css';
 import type { CaseStudy, CaseStudySummary } from '../types';
 import type { CaseStudyPageCopy } from './CaseStudyPage';
@@ -43,7 +43,6 @@ function CaseStudyDetails({ study, others, copy }: CaseStudySidebarProps) {
                     }))}
                 />
             </nav>
-            <CardBackLinks links={[{ href: `/${study.locale}#work`, label: copy.backToWork }]} />
         </CardStack>
     );
 }

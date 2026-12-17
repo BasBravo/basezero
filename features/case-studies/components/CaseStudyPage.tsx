@@ -1,10 +1,10 @@
-import { Icon } from '@/components/ui/icon';
+import { ArrowUpRight } from 'lucide-react';
 import { projectMarks } from '@/content/project-marks';
 import { ArticleProse } from '@/features/articles/components/ArticleProse';
-import { ArticleTitleBreadcrumb } from '@/features/articles/components/ArticleTitleBreadcrumb';
 import Image from 'next/image';
 import styles from '@/features/articles/components/article.module.css';
 import { PortfolioScrollbar } from '@/features/portfolio/components/PortfolioScrollbar';
+import portfolioStyles from '@/features/portfolio/components/portfolio.module.css';
 import type { CaseStudy, CaseStudySummary } from '../types';
 import { CaseStudyEnd, CaseStudySidebar } from './CaseStudySidebar';
 import { CaseStudyCarousel, type CarouselCopy } from './CaseStudyCarousel';
@@ -49,7 +49,6 @@ export function CaseStudyPage({ study, others, copy, carouselCopy }: { study: Ca
 
             <CaseStudySidebar study={study} others={others} copy={copy} />
 
-            <ArticleTitleBreadcrumb title={study.name} sectionLabel={copy.menuWork} sectionHref={`/${study.locale}#work`} targetId="case-study-title" />
 
             <main id="case-study-content" className={styles.articleMain}>
                 <article>
@@ -61,7 +60,10 @@ export function CaseStudyPage({ study, others, copy, carouselCopy }: { study: Ca
 
                     {study.url ? (
                         <div className={styles.caseVisit}>
-                            <a href={study.url} target="_blank" rel="noreferrer">{copy.visit}<Icon name="arrow_outward" /></a>
+                            <a className={`${portfolioStyles.aboutMeLink} ${styles.visitButton}`} href={study.url} target="_blank" rel="noreferrer">
+                                <span>{copy.visit}</span>
+                                <ArrowUpRight aria-hidden="true" />
+                            </a>
                         </div>
                     ) : null}
 

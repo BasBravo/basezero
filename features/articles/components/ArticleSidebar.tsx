@@ -1,6 +1,6 @@
 'use client';
 
-import { CardBackLinks, CardFacts, CardLinks, CardStack, SiteCard } from '@/features/portfolio/components/SiteCard';
+import { CardFacts, CardLinks, CardStack, SiteCard } from '@/features/portfolio/components/SiteCard';
 import { getArticlesPath } from '../lib/paths';
 import type { Article, ArticleSummary } from '../types';
 import type { ArticlePageCopy } from './ArticlePage';
@@ -41,12 +41,6 @@ function ArticleDetails({ article, otherArticles, formattedDate, copy }: Article
                     title: otherArticle.title,
                     meta: publicationNumberBySlug.get(otherArticle.slug),
                 }))}
-            />
-            <CardBackLinks
-                links={[
-                    { href: getArticlesPath(article.locale), label: copy.backToArticles },
-                    { href: `/${article.locale}`, label: copy.backToStudio },
-                ]}
             />
         </CardStack>
     );

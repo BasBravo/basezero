@@ -188,7 +188,9 @@
       "articles": "Artículos",
       "contact": "Contacto",
       "me": "Sobre mí",
-      "back": "Atrás"
+      "back": "Atrás",
+      "collapse": "Ocultar el panel",
+      "expand": "Mostrar el panel"
     },
     "scrollbar": "Posición de la página",
     "about": {

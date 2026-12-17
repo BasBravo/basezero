@@ -188,7 +188,9 @@
       "articles": "Articles",
       "contact": "Contact",
       "me": "About me",
-      "back": "Back"
+      "back": "Back",
+      "collapse": "Hide the panel",
+      "expand": "Show the panel"
     },
     "scrollbar": "Page position",
     "about": {

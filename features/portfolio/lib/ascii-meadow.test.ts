@@ -12,6 +12,7 @@ import {
     FADE_START,
     PUSH_DISTANCE,
     PUSH_RADIUS,
+    decodeTimesFor,
     fadeFor,
     pushFor,
     videoTimeFor,
@@ -105,7 +106,7 @@ describe('cursor push', () => {
         expect(pushFor(0)).toBe(0);
         expect(pushFor(12)).toBeGreaterThan(pushFor(36));
         expect(pushFor(36)).toBeGreaterThan(pushFor(60));
-        expect(pushFor(PUSH_RADIUS * 0.95)).toBeLessThan(0.1);
+        expect(pushFor(PUSH_RADIUS * 0.95)).toBeLessThan(PUSH_DISTANCE * 0.02);
         expect(pushFor(PUSH_RADIUS)).toBe(0);
         expect(pushFor(PUSH_RADIUS * 2)).toBe(0);
     });
@@ -142,5 +143,24 @@ describe('inner page fade', () => {
         };
         expect(shown(0.65)).toBeGreaterThan(shown(0.72));
         expect(shown(0.72)).toBeGreaterThan(shown(0.8));
+    });
+});
+
+describe('page decode', () => {
+    it('starts every glyph within the break-up and settles none at once', () => {
+        for (let depth = 0; depth <= 1; depth += 0.1) {
+            for (let noise = 0; noise <= 1; noise += 0.1) {
+                const { start, settle } = decodeTimesFor(depth, noise);
+                expect(start).toBeGreaterThanOrEqual(0);
+                expect(start).toBeLessThanOrEqual(1);
+                expect(settle).toBeGreaterThanOrEqual(0.15);
+                expect(settle).toBeLessThanOrEqual(1);
+            }
+        }
+    });
+
+    it('reaches the top of the view before the foot, glyph for glyph', () => {
+        expect(decodeTimesFor(0, 0.5).start).toBeLessThan(decodeTimesFor(1, 0.5).start);
+        expect(decodeTimesFor(0, 0.5).settle).toBeLessThan(decodeTimesFor(1, 0.5).settle);
     });
 });

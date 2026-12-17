@@ -5,6 +5,20 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* How far the card is slid off to the left (see CardCollapse.tsx); registered so it can be animated. */
+@property --card-shift {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
+
+/* On inner pages, how far the card is tucked away, from 0 (out) to 1 (away); the content follows it. */
+@property --card-collapse {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
 :root {
     --background: #f2eee6;
     --foreground: #232323;

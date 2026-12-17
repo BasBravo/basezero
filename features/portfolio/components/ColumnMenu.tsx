@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { Menu, X } from 'lucide-react';
 import styles from './portfolio.module.css';
@@ -101,25 +102,32 @@ export function ColumnMenuPanel({ open, label, items, onNavigate }: ColumnMenuPa
                         key={item.href}
                         style={{ '--item-index': index } as CSSProperties}
                     >
-                        <a
-                            className={styles.columnMenuLink}
-                            href={item.href}
-                            onClick={(event) => {
-                                if (item.href === '#top') {
-                                    event.preventDefault();
-                                    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                                    window.history.replaceState(null, '', '#top');
-                                    window.scrollTo({
-                                        top: 0,
-                                        left: 0,
-                                        behavior: reducedMotion ? 'auto' : 'smooth',
-                                    });
-                                }
-                                onNavigate();
-                            }}
-                        >
-                            {item.label}
-                        </a>
+                        {item.href.startsWith('#') ? (
+                            <a
+                                className={styles.columnMenuLink}
+                                href={item.href}
+                                onClick={(event) => {
+                                    if (item.href === '#top') {
+                                        event.preventDefault();
+                                        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                                        window.history.replaceState(null, '', '#top');
+                                        window.scrollTo({
+                                            top: 0,
+                                            left: 0,
+                                            behavior: reducedMotion ? 'auto' : 'smooth',
+                                        });
+                                    }
+                                    onNavigate();
+                                }}
+                            >
+                                {item.label}
+                            </a>
+                        ) : (
+                            // Another page: navigated within the app, so the field can decode into it.
+                            <Link className={styles.columnMenuLink} href={item.href} onClick={onNavigate}>
+                                {item.label}
+                            </Link>
+                        )}
                     </li>
                 ))}
             </ul>

@@ -1,6 +1,5 @@
 import { Icon } from '@/components/ui/icon';
 import articleStyles from '@/features/articles/components/article.module.css';
-import { ArticleTitleBreadcrumb } from '@/features/articles/components/ArticleTitleBreadcrumb';
 import { PortfolioScrollbar } from '@/features/portfolio/components/PortfolioScrollbar';
 import type { PortfolioProject } from '@/content/portfolio-projects';
 import { AboutEnd, AboutSidebar } from './AboutSidebar';
@@ -90,12 +89,6 @@ export function AboutPage({
             <AboutSidebar locale={locale} copy={copy} socialLinks={socialLinks} />
 
 
-            <ArticleTitleBreadcrumb
-                title={copy.title}
-                sectionLabel={copy.studio}
-                sectionHref={`/${locale}`}
-                targetId="about-title"
-            />
 
             <main id="about-content" className={articleStyles.articleMain}>
                 <article>

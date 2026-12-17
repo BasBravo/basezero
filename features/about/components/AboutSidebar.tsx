@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import articleStyles from '@/features/articles/components/article.module.css';
-import { CardBackLinks, CardLinks, CardProfile, CardStack, SiteCard } from '@/features/portfolio/components/SiteCard';
+import { CardLinks, CardProfile, CardStack, SiteCard } from '@/features/portfolio/components/SiteCard';
 import type { AboutPageCopy, AboutSocialLink } from './AboutPage';
 import styles from './about.module.css';
 
@@ -12,8 +12,8 @@ type AboutSidebarProps = {
     socialLinks: AboutSocialLink[];
 };
 
-/** The role, the social links and the way back: the card on desktop, the end of the page on mobile. */
-function AboutDetails({ locale, copy, socialLinks, withPortrait = false }: AboutSidebarProps & { withPortrait?: boolean }) {
+/** The role, and the social links: the card on desktop, the end of the page on mobile. */
+function AboutDetails({ copy, socialLinks, withPortrait = false }: AboutSidebarProps & { withPortrait?: boolean }) {
     return (
         <CardStack>
             {withPortrait ? (
@@ -27,7 +27,6 @@ function AboutDetails({ locale, copy, socialLinks, withPortrait = false }: About
             <CardLinks
                 links={socialLinks.map(link => ({ href: link.href, title: link.label, meta: link.handle, external: true }))}
             />
-            <CardBackLinks links={[{ href: `/${locale}`, label: copy.backToStudio }]} />
         </CardStack>
     );
 }

@@ -1,8 +1,7 @@
 import Link from 'next/link';
-import { Icon } from '@/components/ui/icon';
+import { ChevronRight } from 'lucide-react';
 import { PortfolioScrollbar } from '@/features/portfolio/components/PortfolioScrollbar';
 import type { ArticleSummary } from '../types';
-import { ArticleTitleBreadcrumb } from './ArticleTitleBreadcrumb';
 import { ArticlesIndexEnd, ArticlesIndexSidebar } from './ArticlesIndexSidebar';
 import styles from './article.module.css';
 import listStyles from './articles-index.module.css';
@@ -74,12 +73,6 @@ export function ArticlesIndexPage({ locale, copy, articles, count, latest, readi
 
             <ArticlesIndexSidebar locale={locale} copy={copy} count={count} latest={latest} rssHref={rssHref} />
 
-            <ArticleTitleBreadcrumb
-                title={copy.title}
-                sectionLabel={copy.studio}
-                sectionHref={`/${locale}`}
-                targetId="articles-title"
-            />
 
             <main id="articles-content" className={styles.articleMain}>
                 <section>
@@ -101,15 +94,16 @@ export function ArticlesIndexPage({ locale, copy, articles, count, latest, readi
                                                     href={article.href}
                                                     aria-label={`${copy.read}: ${article.title}`}
                                                 >
-                                                    <time className={listStyles.date} dateTime={article.date}>
-                                                        {formatDay(article.date, locale)}
-                                                    </time>
                                                     <span className={listStyles.title}>{article.title}</span>
                                                     <span className={listStyles.description}>{article.description}</span>
                                                     <span className={listStyles.meta}>
-                                                        {article.category} · {readingTimes[article.slug]}
+                                                        <time dateTime={article.date}>{formatDay(article.date, locale)}</time>
+                                                        <span aria-hidden="true">·</span>
+                                                        <span>{article.category}</span>
+                                                        <span aria-hidden="true">·</span>
+                                                        <span>{readingTimes[article.slug]}</span>
                                                     </span>
-                                                    <Icon name="arrow_outward" className={listStyles.arrow} />
+                                                    <ChevronRight className={listStyles.arrow} aria-hidden="true" />
                                                 </Link>
                                             </li>
                                         ))}
