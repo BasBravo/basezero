@@ -14,6 +14,7 @@ import { markLeaving } from '../lib/navigation';
 import { toggleTheme } from '../lib/theme';
 import { CardCollapseToggle } from './CardCollapse';
 import { ColumnMenuFooter, ColumnMenuPanel, ColumnMenuToggle, type ColumnMenuItem } from './ColumnMenu';
+import { HeaderBlur } from './HeaderBlur';
 import { FadeInTitle } from './FadeInTitle';
 import { GrowthNarrative } from './GrowthNarrative';
 import { PortfolioScrollbar } from './PortfolioScrollbar';
@@ -176,6 +177,7 @@ export function PortfolioExperience({ copy, projects, articles }: PortfolioExper
             </button>
 
             <aside className={styles.sidebar} aria-label="Basezero">
+                <HeaderBlur />
                 <header className={styles.sidebarHeader}>
                     <ColumnMenuToggle
                         open={menuOpen}

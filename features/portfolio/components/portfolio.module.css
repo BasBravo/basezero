@@ -1198,7 +1198,8 @@
 .processProgress,
 .processStageIndex,
 .columnMenuFooter,
-.siteFooter { display: none; }
+.siteFooter,
+.headerBlur { display: none; }
 
 /*
  * Phone. No card and no bars: a slim toolbar floats over the page on a wash of
@@ -1244,23 +1245,43 @@
         padding: 0;
     }
 
-    /* A wash of paper behind the toolbar, solid where the wordmark sits and gone just below it. */
-    .sidebar::before {
+    /*
+     * Frosted paper behind the toolbar that fades out gradually: a paper tint
+     * thinning downward over six layers of blur, the stronger ones held to the top.
+     */
+    .headerBlur {
         position: absolute;
         z-index: -1;
         top: 0;
         right: 0;
         left: 0;
-        height: calc(var(--mobile-bar) + 1.5rem);
+        display: block;
+        height: calc(var(--mobile-bar, calc(env(safe-area-inset-top) + 3.75rem)) + 2.75rem);
         background: linear-gradient(
             to bottom,
-            var(--paper) 0,
-            var(--paper) calc(100% - 1.5rem),
-            color-mix(in srgb, var(--paper) 0%, transparent) 100%
+            color-mix(in srgb, var(--paper) 86%, transparent) 0%,
+            color-mix(in srgb, var(--paper) 66%, transparent) 45%,
+            color-mix(in srgb, var(--paper) 22%, transparent) 75%,
+            transparent 100%
         );
-        content: '';
         pointer-events: none;
     }
+
+    .headerBlur > span {
+        position: absolute;
+        inset: 0;
+        -webkit-backdrop-filter: blur(var(--blur));
+        backdrop-filter: blur(var(--blur));
+        -webkit-mask-image: linear-gradient(to bottom, #000 var(--solid), transparent var(--clear));
+        mask-image: linear-gradient(to bottom, #000 var(--solid), transparent var(--clear));
+    }
+
+    .headerBlur > span:nth-child(1) { --blur: 0.5px; --solid: 60%; --clear: 100%; }
+    .headerBlur > span:nth-child(2) { --blur: 1px; --solid: 50%; --clear: 87.5%; }
+    .headerBlur > span:nth-child(3) { --blur: 2px; --solid: 40%; --clear: 75%; }
+    .headerBlur > span:nth-child(4) { --blur: 4px; --solid: 30%; --clear: 62.5%; }
+    .headerBlur > span:nth-child(5) { --blur: 8px; --solid: 20%; --clear: 50%; }
+    .headerBlur > span:nth-child(6) { --blur: 16px; --solid: 10%; --clear: 37.5%; }
 
     .sidebarHeader {
         --toolbar-button: 2.75rem;
@@ -1328,16 +1349,17 @@
 
     .columnMenu[data-open='true'] { transform: none; }
 
-    .columnMenuList { gap: 0.15rem; }
+    /* A plain list: comfortable rows to tap, at the desktop menu's size. */
+    .columnMenuList { gap: 0.25rem; }
 
     .columnMenuLink {
-        height: auto;
-        padding: 0.4rem 0;
+        height: 3.5rem;
+        padding: 0;
         border-radius: 0;
-        font-size: clamp(2.1rem, 9.4vw, 2.75rem);
-        font-weight: 400;
-        letter-spacing: -0.04em;
-        line-height: 1.08;
+        font-size: 1.375rem;
+        font-weight: 450;
+        letter-spacing: -0.02em;
+        line-height: 1;
         transition: opacity 160ms ease;
     }
 
@@ -1495,71 +1517,33 @@
 
     .farewellSection { margin-top: 6.5rem; }
 
-    /* Where every page ends on a phone. */
+    /* Where every page ends on a phone: a hairline and one quiet row. */
     .siteFooter {
         display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 1.75rem;
-        margin: 5rem calc(var(--mobile-edge-x) * -1) 0;
-        padding:
-            2.75rem
-            var(--mobile-edge-x)
-            max(2.25rem, calc(env(safe-area-inset-bottom) + 1.5rem));
-        border-top: 1px solid var(--line);
-    }
-
-    .siteFooterMark {
-        position: relative;
-        display: block;
-        width: 8rem;
-        line-height: 0;
-    }
-
-    .siteFooterMark img {
-        display: block;
-        width: 100%;
-        height: auto;
-        opacity: 0;
-    }
-
-    .siteFooterMark::before {
-        position: absolute;
-        inset: 0;
-        background: var(--ink);
-        content: '';
-        mask: url('/logotipo.svg') center / contain no-repeat;
-    }
-
-    .siteFooter .farewellContact {
-        height: 3.25rem;
-        justify-content: center;
-        font-size: 1rem;
-    }
-
-    .siteFooter .farewellContact:active { background: color-mix(in srgb, var(--ink) 84%, var(--paper)); }
-
-    .siteFooterMeta {
-        display: flex;
-        flex-wrap: wrap;
+        align-items: center;
         justify-content: space-between;
-        gap: 0.5rem 1rem;
-        margin: 0;
-        color: var(--muted);
+        gap: 1rem;
+        margin-top: 5rem;
+        padding: 1.25rem 0 max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem));
+        border-top: 1px solid var(--line);
         font-size: 0.875rem;
         font-weight: 450;
+        letter-spacing: -0.005em;
         line-height: 1.4;
     }
 
-    .siteFooterMeta a {
-        color: inherit;
+    .siteFooter a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        min-height: 2.75rem;
+        color: var(--muted);
         text-decoration: none;
+        transition: color 160ms ease;
     }
 
-    .siteFooterMeta a:first-child {
-        color: var(--ink);
-        font-weight: 560;
-    }
+    .siteFooter a:active { color: var(--ink); }
+    .siteFooter svg { width: 0.95rem; height: 0.95rem; }
 
     .projectDialog {
         width: 100%;

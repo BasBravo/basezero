@@ -11,6 +11,6 @@ export async function projectsIndexMetadata(locale: string): Promise<Metadata> {
         title: index('metaTitle'),
         description: t('work.body'),
         languages: { es: '/es/proyectos', en: '/en/projects' },
-        image: ogImageOf(locale, 'home'),
+        image: { ...ogImageOf(locale, 'proyectos'), alt: index('title') },
     });
 }

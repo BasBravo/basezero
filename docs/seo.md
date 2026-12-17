@@ -14,7 +14,7 @@ Cómo está montado el posicionamiento de basezero.dev y qué hay que mantener a
 | `/es/proyectos/<id>` y `/en/projects/<id>` | Casos de estudio, con capturas reales de cada producto | `content/case-studies/{es,en}/`, `features/case-studies/` |
 | `/es/proyectos/md/<id>.md` y `/en/projects/md/<id>.md` | Cada caso de estudio en Markdown | `app/[locale]/{proyectos,projects}/md/[file]/route.ts` |
 | `/feed.xml` | RSS de los artículos en español | `features/seo/lib/agents.ts` |
-| `/og/<locale>/<nombre>.png` | Imagen social 1200×630 de la home, de cada artículo y de cada caso (`caso-<id>`) | `app/og/[locale]/[file]/route.tsx` |
+| `/og/<locale>/<nombre>.png` | Imagen social 1200×630 de cada página: home, `proyectos`, `sobre-mi`, `articulos`, cada artículo y cada caso (`caso-<id>`). Composición: la flor abierta en ASCII (último fotograma de `bloom.mp4`, en `features/seo/lib/og-flower.ts`) a la derecha, el logotipo grande centrado a la izquierda y cuatro notas pequeñas en inglés en las esquinas sobre el estudio, los servicios, el autor y el dominio, iguales en todas las páginas; el título lo pone la propia tarjeta de la red | `app/og/[locale]/[file]/route.tsx` |
 
 Los `.md` llevan `X-Robots-Tag: noindex` (en `firebase.json`) para que Google no los trate como contenido duplicado; los agentes los leen igual.
 

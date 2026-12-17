@@ -13,6 +13,7 @@ import { CardCollapseToggle } from './CardCollapse';
 import { lastPage, markLeaving } from '../lib/navigation';
 import { toggleTheme } from '../lib/theme';
 import { ColumnMenuFooter, ColumnMenuPanel, ColumnMenuToggle, type ColumnMenuItem } from './ColumnMenu';
+import { HeaderBlur } from './HeaderBlur';
 import portfolioStyles from './portfolio.module.css';
 import styles from './site-card.module.css';
 
@@ -182,6 +183,7 @@ export function SiteCard({
                 data-menu-open={open}
                 style={{ '--menu-items': menuItems.length } as CSSProperties}
             >
+                <HeaderBlur />
                 <header className={styles.header}>
                     <div className={styles.leading}>
                         <button

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { pageMetadata } from '@/features/seo/lib/metadata';
+import { ogImageOf, pageMetadata } from '@/features/seo/lib/metadata';
 import { contactEmail, ids, siteUrl, socialProfiles } from '@/features/seo/lib/site';
 import { getAboutPath, type AboutLocale } from './paths';
 
@@ -13,7 +13,7 @@ export function buildAboutMetadata(locale: AboutLocale, title: string, descripti
         title,
         description,
         languages: { es: getAboutPath('es'), en: getAboutPath('en') },
-        image: { url: `${siteUrl}/about/bas-bravo.jpg`, width: 1024, height: 1024, alt: 'Bas Bravo' },
+        image: { ...ogImageOf(locale, 'sobre-mi'), alt: 'Bas Bravo' },
         openGraph: { type: 'profile', firstName: 'Bas', lastName: 'Bravo' },
     });
     return { ...metadata, robots: { index: true, follow: true } };

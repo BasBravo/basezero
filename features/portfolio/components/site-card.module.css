@@ -528,23 +528,6 @@ button.themeToggle {
         transition: none;
     }
 
-    .card::before {
-        position: absolute;
-        z-index: -1;
-        top: 0;
-        right: 0;
-        left: 0;
-        height: calc(100% + 1.5rem);
-        background: linear-gradient(
-            to bottom,
-            var(--paper) 0,
-            var(--paper) calc(100% - 1.5rem),
-            color-mix(in srgb, var(--paper) 0%, transparent) 100%
-        );
-        content: '';
-        pointer-events: none;
-    }
-
     .card[data-menu-open='true'] {
         bottom: auto;
         width: auto;
